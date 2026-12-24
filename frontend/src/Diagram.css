@@ -1,0 +1,47 @@
+.scene-paper {
+  background: radial-gradient(var(--line) .9px, transparent 1px) center / 16px 16px, var(--base);
+  padding: clamp(5px, 1vw, 14px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.scene-note { color: var(--muted); font-size: 13px; text-align: center; font-weight: 600; margin: 2px auto 6px; }
+.diagram .scene-paper svg {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+}
+.scene-paper text {
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums;
+}
+.scene-paper .scene-area { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.scene-paper .scene-box rect { fill: var(--paper); stroke: color-mix(in srgb,var(--muted) 44%,var(--line)); stroke-width: 1.4; }
+.scene-paper .scene-box[data-active=true] rect { fill: var(--soft); stroke: var(--accent); stroke-width: 1.9; }
+.scene-paper .scene-accent { fill: color-mix(in srgb,var(--accent) 86%,var(--ink)); font-weight: 700; }
+.scene-paper .scene-edge { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.scene-paper .scene-edge[data-active=true] { stroke: var(--accent); stroke-width: 2.2; }
+.scene-paper .scene-event { fill: var(--accent); }
+.diagram .scene-controls svg { width: 16px; height: 16px; margin: 0; }
+.diagram .diagram-steps { display: block; max-width: 540px; }
+.diagram .concept:focus-visible rect { stroke: var(--ink); stroke-width: 3; }
+.diagram .scene-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.diagram p { min-height: 3.2em; }
+@media (max-width: 540px) {
+  .diagram.pad { padding: 12px; gap: 13px; }
+  .diagram .scene-controls { gap: 6px; }
+  .diagram .scene-controls :is(.btn, .field) { padding-inline: 8px; min-height: 40px; }
+  .diagram .diagram-steps text { font-size: 17px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-paper :is(rect, text, path) { transition: fill .28s, stroke .28s, width .38s, opacity .28s; }
+  .scene-paper .scene-event { animation: scene-transfer .65s ease-out; }
+  .scene-paper .scene-edge[data-active=true] { animation: scene-draw .4s ease-out; stroke-dasharray: 300; }
+  @keyframes scene-transfer { from { transform: translateX(-105px); opacity: .3; } }
+  @keyframes scene-draw { from { stroke-dashoffset: 300; } }
+}
