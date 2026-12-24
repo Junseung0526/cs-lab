@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 245" fill="none">
+<defs>
+ <linearGradient id="cap" x2=".9" y2="1"><stop stop-color="#bcb0ff"/><stop offset=".5" stop-color="#9375ff"/><stop offset="1" stop-color="#6241ec"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#7655fa"/><stop offset=".48" stop-color="#6445e8"/><stop offset=".51" stop-color="#9478ff"/><stop offset="1" stop-color="#4327c5"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="white"/><stop offset=".56" stop-color="#e0dfff"/><stop offset="1" stop-color="#a49afc"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#a8a0fc"/><stop offset=".5" stop-color="#f7faff"/><stop offset="1" stop-color="#9386f6"/></linearGradient>
+ <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+ <path id="surface" d="M-87 -6 -12 -46 Q0 -52 12 -46 L87 -6 Q98 0 87 6 L12 46 Q0 52 -12 46 L-87 6 Q-98 0 -87 -6Z"/>
+ <path id="side" d="M-92.5 0V13Q-92.5 16 -87 19L-12 59Q0 65 12 59L87 19Q92.5 16 92.5 13V0"/>
+ <g id="layer" stroke="#fff" stroke-width="1.2"><use href="#side" fill="url(#edge)"/><use href="#surface" fill="url(#glass)"/></g>
+ <g id="cube"><path d="m0 0 18 10v21L0 21z" fill="#8563fa"/><path d="m18 10 18-10v21L18 31z" fill="#583ce2"/><path d="m0 0 18-10L36 0 18 10z" fill="#b2a1ff"/></g>
+ <pattern id="grid" width="76" height="40" patternUnits="userSpaceOnUse"><path d="m0 0 76 40m0-40L0 40" stroke="#9781f9" stroke-opacity=".22" stroke-width=".8"/></pattern>
+ <radialGradient id="fade"><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <mask id="m"><ellipse cx="248" cy="142" rx="255" ry="143" fill="url(#fade)"/></mask>
+</defs>
+<path fill="url(#grid)" mask="url(#m)" d="M0 0h480v245H0z"/>
+<g stroke="#9680fa" stroke-width="1.2" stroke-linejoin="round">
+<path d="m249 142-92 49H99L48 164m230-47 88-46h38l38 20m-274 50-62-33H67L33 90m242 87 39 21h45l68-36"/>
+<path stroke-dasharray="4 4" d="M251 60l-83 44-67-35V46m272 120v-35l49-26M119 185v-48l90-47m126 85v-57l-46-24"/>
+<g fill="#a48cfe"><circle cx="48" cy="164" r="3"/><circle cx="442" cy="91" r="3"/><circle cx="33" cy="90" r="3"/><circle cx="427" cy="162" r="3"/><circle cx="101" cy="46" r="3"/></g>
+</g>
+<g transform="translate(247 142)"><use href="#surface" transform="translate(0 35)" filter="url(#blur)" fill="#5938dd" opacity=".36"/><use href="#layer"/>
+<use href="#surface" transform="translate(0 -6) scale(.8)" filter="url(#blur)" fill="#725af9" opacity=".6"/>
+<use href="#layer" y="-35"/><use href="#surface" transform="translate(0 -45) scale(.8)" filter="url(#blur)" fill="#5321db" opacity=".56"/>
+<g transform="translate(0 -72)"><use href="#side" fill="url(#rim)"/><use href="#surface" fill="url(#cap)" stroke="#e3dfff" stroke-width="1.5"/>
+<path d="m-19 -11 -23 4 9 13m50-11 9 13-23 4m1-28-24 31" transform="translate(7 0) scale(1 .88)" stroke="white" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<use href="#cube" transform="translate(98 109) scale(1.07)"/><use href="#cube" transform="translate(357 57) scale(.73)"/><use href="#cube" transform="translate(355 168) scale(.82)" opacity=".58"/>
+<g fill="#8568f5"><defs><path id="star" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10"/></defs><use href="#star" x="152" y="46"/><use href="#star" x="392" y="119"/><use href="#star" transform="translate(150 183) scale(.66)"/></g></svg>
