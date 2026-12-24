@@ -1,0 +1,20 @@
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters label{min-width:min(100%,240px)}
+.lesson-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:15px}
+.lesson-list small{padding-right:25px}
+.lesson-list h2{font-size:19px;margin-bottom:4px}
+.lesson-list p{font-size:14px;line-height:1.7;color:var(--nav)}
+.save{display:grid;place-items:center;width:38px;height:38px;color:var(--muted);border-radius:10px}
+.lesson-list .save{position:absolute;right:12px;top:12px}
+.save[aria-pressed=true],.save:hover,.lesson aside a:hover{color:var(--accent);background:var(--soft)}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,25%);gap:22px;align-items:start}
+.lesson aside{position:sticky;top:15px;font-size:14px;max-height:94dvh;overflow:auto}
+.reading{line-height:1.85;font-size:16px}
+.reading .pad h2{font-size:18px;margin-bottom:10px}
+.reading p+h2{margin-top:23px}
+.reading p+p{margin-top:8px}
+.lead{color:var(--accent);font-size:19px;font-weight:650;line-height:1.6;margin-bottom:14px}
+mark{background:#ffed9c;color:#453817}
+.reading pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;padding:20px;background:#1c1d32;color:#dde0ff;border-radius:12px;margin:15px 0}
+@media(max-width:1060px){.lesson{grid-template-columns:100%}.lesson aside{position:static;max-height:none}}
+@media(max-width:600px){.filters .field{flex:1;min-width:0}.filters label.field{flex-basis:100%}.filters .btn{padding:8px 11px;font-size:13px}.reading{font-size:15px}}
