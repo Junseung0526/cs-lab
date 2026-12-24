@@ -4,6 +4,7 @@ import { topics, type Topic } from './content'
 import { useLab, type Data } from './store'
 import { criteria, exercise, hints, kinds, matches, modes, poolFor, provider, schedule,
   type Hint, type Mode, type Exercise } from './provider'
+import {simulations} from './simulations'
 import './Practice.css'
 
 function LessonLink({ topic }: { topic: Topic }) {
@@ -142,6 +143,7 @@ function Wrong() {
         <div className="pr-row">
           <a className="btn" href={'#/quiz/'+id}>보충 문제 풀기</a>
           <button className="btn secondary" onClick={() => save({resolved:!note.resolved})}>{note.resolved ? '다시 복습하기' : '해결 완료'}</button>
+          {simulations[id]&&<a className="btn secondary" href={'#/lab/'+id}>실습으로 다시 확인</a>}
           <LessonLink topic={topic}/>
         </div>
       </section>
