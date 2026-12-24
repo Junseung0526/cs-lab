@@ -18,66 +18,104 @@ function dayNumber(at:number) {
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000
 }
 
+function durationText(seconds:number) {
+  const hours=Math.floor(seconds/3600)
+  const minutes=Math.floor(seconds%3600/60)
+  return [hours && hours+'시간',minutes && minutes+'분',seconds%60 && seconds%60+'초'].filter(Boolean).join(' ') || '0분'
+}
+
 function Stats() {
   const {data} = useLab()
-  const [period,setPeriod] = useState(7)
+  const [monthly,setMonthly] = useState(false)
   const [now] = useState(() => Date.now())
+  const [month,setMonth] = useState(() => day(now).slice(0,7))
   const totals = new Map<string,number>()
+  let seconds=0
   for (const s of data.sessions) {
+    const end = new Date(s.at)
+    const midnight = end.setHours(0,0,0,0)
+    // 세션의 at은 시작 시각이 아니라 마지막 기록 시각이다.
+    const after = Math.min(s.seconds, Math.floor((s.at-midnight)/1000))
     const date = day(s.at)
-    totals.set(date, (totals.get(date) ?? 0) + s.seconds)
+    totals.set(date, (totals.get(date) ?? 0) + after)
+    if (after<s.seconds) {
+      const previous=day(midnight-1)
+      totals.set(previous,(totals.get(previous) ?? 0)+s.seconds-after)
+    }
+    seconds+=s.seconds
   }
-  const chart = Array.from({length:period},(_,i) => {
-    const at = addDays(now, i+1-period)
-    return {label:dateLabel(at), minutes: Math.round((totals.get(day(at)) ?? 0)/6)/10}
+  const start = monthly ? new Date(month+'-01T12:00') : new Date(addDays(now,-6))
+  const length = monthly ? new Date(start.getFullYear(),start.getMonth()+1,0).getDate() : 7
+  const points = Array.from({length},(_,i) => {
+    const at = addDays(start.getTime(),i)
+    return {label:dateLabel(at), seconds:totals.get(day(at)) ?? 0}
   })
+  const minutes = points.some(p => p.seconds>=60)
+  const chart = points.map(p => ({...p,time:minutes?p.seconds/60:p.seconds}))
+  const periodSeconds = points.reduce((sum,p)=>sum+p.seconds,0)
   const correct = data.attempts.filter(a=>a.correct).length
-  const seconds = data.sessions.reduce((sum,s) => sum+s.seconds,0)
   const mistakes = topics.filter(t => data.wrong[t.id] && !data.wrong[t.id].resolved)
     .map(t => ({t, count:data.attempts.filter(a => a.id===t.id && !a.correct).length}))
     .sort((a,b) => b.count-a.count)
+  const first=pathFor(data).find(t=>!data.completed[t.id]) ?? topics[0]
   return <>
     <div className="ps-summary">
       {[
-        ['누적 학습 시간',Math.floor(seconds/3600)+'시간 '+Math.floor(seconds%3600/60)+'분'],
+        ['누적 학습 시간',durationText(seconds)],
         ['퀴즈 정답률',percent(correct,data.attempts.length)],
         ['미해결 오답 주제',mistakes.length+'개'],
       ].map(([title,value]) => <div key={title} className="panel pad"><small>{title}</small><strong>{value}</strong></div>)}
     </div>
     <section className="panel pad stack">
       <div className="between"><h2>일별 학습 시간</h2>
-        <div className="row">{[7,30].map(n => <button key={n} className={n===period?'btn':'btn secondary'}
-          aria-pressed={n===period} onClick={() => setPeriod(n)}>{n===7?'주간':'월간'}</button>)}</div></div>
-      <p>오늘까지 {period}일 · 학습 화면에서 기록한 시간(분)</p>
-      {chart.some(c => c.minutes > 0) ? <div className="ps-chart">
+        <div className="row">{['주간','월간'].map((name,i) => <button key={name} className={(i===1)===monthly?'btn':'btn secondary'}
+          aria-pressed={(i===1)===monthly} onClick={() => setMonthly(i===1)}>{name}</button>)}</div></div>
+      <div className="row">
+        {monthly && <input className="field" type="month" aria-label="조회 월" min="1970-01" pattern="[0-9]{4}-(0[1-9]|1[0-2])" max={day(now).slice(0,7)} value={month}
+          onChange={e=>{if(e.target.value && e.target.validity.valid) setMonth(e.target.value)}}/>}
+        <p>{monthly ? month : '최근 7일'} · 합계 {durationText(periodSeconds)} · 활동일 {points.filter(p=>p.seconds).length}일</p>
+      </div>
+      {periodSeconds ? <div className="ps-chart">
         <ResponsiveContainer width="100%" height={225}>
           <BarChart data={chart}>
-            <XAxis dataKey="label" minTickGap={20} axisLine={false} tickLine={false}/>
-            <YAxis width={34} axisLine={false} tickLine={false}/>
-            <Tooltip contentStyle={{background:'var(--paper)',border:'1px solid var(--line)'}} cursor={{fill:'var(--soft)'}}/>
-            <Bar dataKey="minutes" name="학습 시간" unit="분" fill="var(--accent)" radius={[5,5,0,0]}/>
+            <XAxis dataKey="label" minTickGap={14} axisLine={false} tickLine={false}/>
+            <YAxis width={46} unit={minutes?'분':'초'} axisLine={false} tickLine={false}/>
+            <Tooltip formatter={(_,__,item)=>[durationText(item.payload.seconds),'학습 시간']}
+              contentStyle={{background:'var(--paper)',border:'1px solid var(--line)'}} cursor={{fill:'var(--soft)'}}/>
+            <Bar dataKey="time" fill="var(--accent)" radius={[5,5,0,0]} maxBarSize={58}/>
           </BarChart>
         </ResponsiveContainer>
-        <details><summary>일별 학습 시간 표 보기</summary>{chart.map(c=><p key={c.label}>{c.label} · {c.minutes}분</p>)}</details>
-      </div> : <p className="ps-empty">이 기간의 학습 시간이 아직 없어요. <a href="#/library">주제 찾기 →</a></p>}
+        <details><summary>일별 학습 시간 표 보기</summary>{chart.map(c=><p key={c.label}>{c.label} · {durationText(c.seconds)}</p>)}</details>
+      </div> : <div className="ps-empty">
+        <h3>{seconds ? '선택한 기간에는 학습 기록이 없어요' : first.title+'부터 시작해 보세요'}</h3>
+        <p>개념을 읽거나 시뮬레이터를 사용하면 화면이 보이는 동안의 시간을 기록해요.</p>
+        <a href={'#/topic/'+first.id}>{first.title} 학습하기 →</a>
+      </div>}
     </section>
     <section className="panel pad stack">
-      <h2>분야별 진도와 이해도</h2><p>스스로 채점한 문항을 포함한 누적 퀴즈 정답률이에요.</p>
+      <h2>분야별 진도와 이해도</h2><p>스스로 채점한 문항을 포함한 누적 퀴즈 정답률이에요. 미해결 오답이 많은 개념부터 다시 풀 수 있어요.</p>
       {groups.map(g => {
         const lessons = topics.filter(t => t.category===g.id)
         const taken = data.attempts.filter(a => lessons.some(t => t.id===a.id))
         const done = lessons.filter(t => data.completed[t.id]).length
         const wins = taken.filter(a=>a.correct).length
+        const weak=mistakes.find(({t})=>t.category===g.id)?.t
+        const target=weak ?? lessons.find(t=>data.completed[t.id] && !taken.some(a=>a.id===t.id)) ??
+          lessons.find(t=>!taken.some(a=>a.id===t.id)) ?? lessons[0]
         return <div className="ps-group" key={g.id}>
           <strong>{g.title}</strong>
           <progress aria-label={g.title+' 진도'} style={{accentColor:g.color}} value={done} max={lessons.length || 1}/>
           <span>{done} / {lessons.length}개 완료</span><span>{taken.length ? wins+' / '+taken.length+' 정답 · ' : ''}{percent(wins,taken.length)}</span>
+          {target && <a className="ps-training" href={'#/quiz/'+target.id} aria-label={g.title+' · '+target.title+' 문제 풀기'}>
+            {weak?'보충 문제':'개념 점검'} →
+          </a>}
         </div>
       })}
     </section>
     <section className="panel pad stack">
       <h2>우선 복습할 개념</h2>
-      {!mistakes.length && <p>복습이 필요한 오답이 생기면 여기에 표시해요.</p>}
+      {!mistakes.length && <p>{data.attempts.length?'미해결 오답이 없어요. ':'퀴즈에서 틀린 주제를 오답 횟수 순서로 모아드려요. '}
+        <a className="ps-training" href="#/quiz">맞춤 퀴즈 풀기 →</a></p>}
       {mistakes.slice(0,5).map(({t,count}) => <a className="between" key={t.id} href={'#/quiz/'+t.id}>
         <b>{t.title}</b><span>{count}회 오답 · 보충 문제 →</span>
       </a>)}
@@ -108,6 +146,11 @@ function Goals() {
       setMessage('목표 직무와 학습 조건을 확인해 주세요.')
       return
     }
+    const keys=['role','priority','level','date','minutes'] as const
+    if (keys.every(k=>plan[k]===next.data[k]) && day(plan.start)===today) {
+      setMessage('같은 조건의 학습 계획이 있어 직접 조정한 순서까지 유지했어요.')
+      return
+    }
     update({plan:next.data})
     setMessage('오늘부터 '+next.data.weeks+'주 계획을 만들었어요.')
   }
@@ -125,7 +168,7 @@ function Goals() {
       </select></label>
       <button className="btn">저장하고 계획 재생성</button>
     </form>
-    <p>저장하면 학습 기록을 유지하고 직접 조정한 순서를 초기화해요.</p>
+    <p>목표를 변경하면 학습 기록을 유지하고 직접 조정한 순서를 초기화해요.</p>
     {message && <div role="status">{message} <a href="#/plan">계획 보기 →</a></div>}
   </section>
 }
@@ -167,7 +210,7 @@ function Plan() {
     const target=i+step
     ;[ids[i],ids[target]]=[ids[target],ids[i]]
     const next={...plan,order:ids}
-    if(pathFor({...data,plan:next})[target].id!==ids[target]){
+    if(pathFor({...data,plan:next}).some((t,index)=>t.id!==ids[index])){
       setMessage('선수 학습을 먼저 마치도록 순서를 유지했어요.')
       return
     }
@@ -208,15 +251,28 @@ function Plan() {
   </>
 }
 
+class BackupError extends Error {}
+
 function parseBackup(input:string) {
-  const data = schema.strict().parse(JSON.parse(input))
+  const result = schema.strict().safeParse(JSON.parse(input))
+  if (!result.success) throw new BackupError('CS Lab 버전 1 백업의 항목이나 기록 형식이 맞지 않아요.')
+  const data = result.data
   const {plan} = data
   const end = new Date(plan.date+'T12:00')
   const duration = plan.date ? dayNumber(end.getTime())-dayNumber(plan.start)+1 : plan.weeks*7
   if (!groups.some(g => g.id===plan.priority) || !plan.role.trim() || !Number.isFinite(duration) ||
     duration<1 || duration>728 || (!!plan.date && day(end.getTime())!==plan.date) || !Number.isFinite(addDays(plan.start,duration-1))) {
-    throw new Error('학습 계획의 형식을 확인하세요.')
+    throw new BackupError('학습 계획의 직무, 분야 또는 날짜를 확인해 주세요.')
   }
+  if (new Set(plan.order).size!==plan.order.length) {
+    throw new BackupError('학습 순서에 같은 강의가 두 번 이상 포함돼 있어요.')
+  }
+  const ids = new Set(topics.map(t=>t.id))
+  const references = [
+    ...plan.order,...data.bookmarks,...data.sessions.map(s=>s.id),...data.attempts.map(a=>a.id),
+    ...[data.completed,data.recent,data.notes,data.highlights,data.wrong,data.reviews].flatMap(map=>Object.keys(map))
+  ]
+  if (references.some(id=>!ids.has(id))) throw new BackupError('현재 교재에 없는 강의가 포함돼 있어요. 백업 버전을 확인해 주세요.')
   return data
 }
 
@@ -235,18 +291,27 @@ function Backup({refresh}:{refresh:()=>void}) {
   async function restore(file:File) {
     setReading(true)
     setNotice('')
+    let saving=false
     try {
+      if (!file.size) throw new BackupError('선택한 파일이 비어 있어요.')
       const next=parseBackup(await file.text())
-      const summary = '퀴즈 '+next.attempts.length+'회 · 메모 '+Object.keys(next.notes).length+'개 · 면접 '+next.interviews.length+'회'
-      if (!window.confirm(summary+'\n이 파일로 현재 브라우저의 학습 데이터 전체를 교체할까요? 기존 기록을 유지하려면 취소 후 먼저 백업하세요.')) {
+      const before=Object.keys(data.completed).length
+      const after=Object.keys(next.completed).length
+      const summary = '완료 강의 '+after+'개 · 퀴즈 '+next.attempts.length+'회 · 메모 '+Object.keys(next.notes).length+'개 · 면접 '+next.interviews.length+'회'
+      if (!window.confirm('현재 기록 · 완료 강의 '+before+'개 · 퀴즈 '+data.attempts.length+'회\n가져올 파일 · '+summary+'\n이 파일로 현재 브라우저의 학습 데이터 전체를 교체할까요? 기존 기록을 유지하려면 취소 후 먼저 백업하세요.')) {
         setNotice('가져오기를 취소했어요.')
         return
       }
+      saving=true
       await restoreBackup(next)
       refresh()
       setNotice('학습 데이터를 불러왔어요. '+summary)
-    } catch {
-      setNotice('파일을 불러오지 못했습니다. 백업 형식과 브라우저 저장 공간을 확인하세요.')
+    } catch (error) {
+      const reason = saving ? '브라우저 저장 공간과 사이트 저장 권한을 확인해 주세요.' :
+        error instanceof BackupError ? error.message :
+        error instanceof SyntaxError ? 'JSON 문법을 확인해 주세요. 내보낸 원본 파일을 선택해 주세요.' :
+        '파일을 읽지 못했어요. 다시 선택해 주세요.'
+      setNotice(reason+' 기존 학습 기록을 유지했어요.')
     } finally {
       setReading(false)
     }
@@ -255,7 +320,7 @@ function Backup({refresh}:{refresh:()=>void}) {
     <h2>학습 기록 백업</h2>
     <p>기록은 이 브라우저의 IndexedDB에 저장해요. 브라우저를 바꾸거나 사이트 데이터를 지우기 전에 메모와 면접 답변이 담긴 JSON 파일을 보관하세요.</p>
     <div className="row">
-      <button className="btn" onClick={download}><Download size={17}/> JSON 내보내기</button>
+      <button className="btn" disabled={reading} onClick={download}><Download size={17}/> JSON 내보내기</button>
       <label className="btn secondary ps-import"><Upload size={17}/> {reading?'확인 중…':'JSON 가져오기'}
         <input type="file" aria-label="JSON 가져오기" accept=".json,application/json" disabled={reading} onChange={e=>{
           const file=e.target.files?.[0]
