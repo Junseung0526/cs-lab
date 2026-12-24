@@ -1,0 +1,103 @@
+.roadmap .between,
+.rm-groups,
+.rm-groups a,
+.rm-switch,
+.rm-switch button,
+.rm-filter,
+.rm-parents {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.roadmap .between { justify-content: space-between; }
+.rm-groups a,
+.rm-switch button {
+  font-size: 14px;
+  color: var(--nav);
+  font-weight: 550;
+  border-radius: 9px;
+  gap: 6px;
+  padding: 9px 12px;
+}
+.rm-groups a:hover,
+.rm-groups a[aria-current] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.rm-groups a[aria-current] { font-weight: 700; }
+.rm-tools { padding: clamp(16px, 2vw, 24px); }
+.rm-tools .progress { margin-top: 15px; }
+.rm-switch { background: var(--base); border: 1px solid var(--line); padding: 3px; border-radius: 11px; gap: 2px; }
+.rm-switch button { padding: 6px 13px; border-radius: 8px; }
+.rm-switch button[aria-pressed=true] { background: var(--paper); color: var(--accent); box-shadow: 0 1px 5px #120b3720; }
+.rm-filter { margin: 18px 0; font-size: 14px; }
+.rm-filter label { flex: 1 1 170px; color: var(--muted); }
+.rm-filter label:focus-within { border-color: var(--accent); }
+.rm-filter input { flex: 1; min-width: 0; color: var(--ink); outline: none; }
+.rm-graph {
+  height: clamp(490px, 68vh, 680px);
+  background: var(--base);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+  --xy-node-color: var(--ink);
+  --xy-node-background-color: var(--paper);
+  --xy-node-border: 1px solid var(--line);
+  --xy-node-border-radius: 14px;
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-background-color: var(--paper);
+  --xy-controls-button-background-color-hover: var(--soft);
+  --xy-controls-button-border-color: var(--line);
+}
+.rm-graph .react-flow__node {
+  box-shadow: 0 4px 10px #21306a09;
+  font: inherit;
+  text-align: start;
+  transition: box-shadow .2s, border-color .2s;
+}
+.rm-graph .rm-prior { border-style: dashed; border-color: var(--muted); }
+.rm-graph .rm-next,
+.rm-graph .react-flow__node:hover,
+.rm-graph .react-flow__node:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--soft), 0 6px 18px #2510ac0c;
+}
+.rm-graph .react-flow__handle {
+  border: 2px solid var(--paper);
+  background: var(--accent);
+  width: 9px;
+  height: 9px;
+}
+.rm-graph .react-flow__controls-button { width: 38px; height: 38px; }
+.rm-topic {
+  pointer-events: auto;
+  display: grid;
+  gap: 5px;
+  min-height: 96px;
+  border-radius: 13px;
+  align-content: center;
+  padding: 12px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.rm-topic strong { font-size: 16px; color: var(--ink); }
+.rm-next .rm-topic > span:first-child { color: var(--accent); font-weight: 700; }
+.rm-done .rm-topic > span:first-child,
+.rm-list svg[aria-label=완료] { color: #079571; }
+.rm-list li { border-top: 1px solid var(--line); padding: 18px 24px; }
+.rm-list strong { font-size: 16px; }
+.rm-list a:hover { color: var(--accent); }
+.rm-parents { margin-top: 9px; font-size: 13px; color: var(--muted); }
+.rm-parents a { color: var(--accent); }
+.rm-parents a:hover { text-decoration: underline; }
+@media(max-width:680px) {
+  .rm-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .rm-groups a { font-size: 13px; padding: 8px; min-height: 40px; }
+  .rm-filter label { flex-basis: 100%; }
+  .rm-filter select { flex: 1; font-size: 13px; }
+  .rm-filter input { font-size: 16px; }
+  .rm-graph { height: 65svh; }
+  .rm-list li { padding: 16px; }
+}
