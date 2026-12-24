@@ -8,9 +8,10 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run src",
     "typecheck": "tsc -b",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/pretendard": "^5.2.2",
