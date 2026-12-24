@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SquareTerminal } from 'lucide-react'
-import { labs, guides, type Row } from './simulations'
+import { labs, type Row } from './simulations'
+import {useLab} from './store'
+import predictions from './data/predictions.json'
+import {schedule} from './provider'
+import StackScene from './StackScene'
 import './Simulation.css'
 
 function Tree({ visited }: { visited: (string | number)[] }) {
@@ -82,11 +86,20 @@ export default function Simulation({ id }: { id: string }) {
 
 function Player({ id }: { id: keyof typeof labs }) {
   const lab = labs[id]
-  const [mode, setMode] = useState(0)
+  const {data,update}=useLab()
+  const [choice,select]=useState<number>()
+  const [prompt,options,answers,steps,why]=predictions[id] as [string,string[],number[],number[],string[]]
+  const [mode, setMode] = useState(()=>{
+    const mistake=data.attempts.findLast(a=>a.id===id && !a.correct)
+    return data.wrong[id]&&!data.wrong[id].resolved&&mistake?.question===lab.modes[1]+' · '+prompt?1:0
+  })
+  const result=answers[mode]
+  const target=steps[mode]
+  const correct=choice===result
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [step, setStep] = useState(0)
-  const frames = lab.run(mode === 1)
+  const frames = useMemo(()=>lab.run(mode === 1),[lab,mode])
   const last = frames.length - 1
   const { rows, caption } = frames[step]
   const reset = () => {
@@ -94,6 +107,24 @@ function Player({ id }: { id: keyof typeof labs }) {
     setStep(0)
   }
 
+  function predict(i:number){
+    if(choice!==undefined)return
+    select(i)
+    setPlaying(false)
+    setStep(target)
+    const at=Date.now()
+    const correct=i===result
+    const kind='결과 예측'
+    const attempt={id,at,kind,correct,question:lab.modes[mode]+' · '+prompt,answer:options[i],solution:options[result]+' · '+why[mode]}
+    const lastWrong=data.attempts.findLast(a=>a.id===id&&!a.correct)
+    const resolved=correct&&lastWrong?.question===attempt.question
+    const wrong={...data.wrong}
+    if(!correct||resolved)wrong[id]={resolved,reason:data.wrong[id]?.reason??''}
+    update({
+      attempts:[...data.attempts,attempt],wrong,
+      reviews:{...data.reviews,[id]:schedule(data.reviews[id]?.days??0,correct?'good':'again',at)}
+    })
+  }
   useEffect(() => {
     if (!playing) return
     const timer = setTimeout(() => {
@@ -110,12 +141,27 @@ function Player({ id }: { id: keyof typeof labs }) {
         <div role="group" aria-label="실습 모드">
           {lab.modes.map((label, i) => (
             <button key={label} type="button" aria-pressed={mode === i}
-              onClick={() => { reset(); setMode(i) }}>{label}</button>
+              onClick={() => { if(mode!==i){reset();select(undefined);setMode(i)} }}>{label}</button>
           ))}
         </div>
       </header>
-      <div className="sim-guide">{guides[id]}</div>
-      <Diagram rows={rows} tree={id === 'graph'} />
+      <div className="prediction">
+        <div className="prediction-question">{prompt}</div>
+        <div className="prediction-options">
+          {options.map((option,i)=><button key={option} disabled={choice!==undefined}
+            data-result={choice===undefined?'':i===result?'correct':i===choice?'wrong':''}
+            onClick={()=>predict(i)}>{option}{choice!==undefined&&i===result?' ✓':choice===i?' ×':''}</button>)}
+        </div>
+        {choice!==undefined&&<div className="prediction-feedback" role="status">
+          <b>{correct?'예측이 맞았습니다.':'정답은 '+options[result]+'입니다.'}</b> {why[mode]}
+          <div className="prediction-links">
+            <button onClick={()=>{setPlaying(false);setStep(target-1)}}>직전 단계 보기</button>
+            <button onClick={()=>{reset();setMode(1-mode);select(undefined)}}>{lab.modes[1-mode]} 비교하기</button>
+            <a href={'#/quiz/'+id}>응용 문제 →</a>
+          </div>
+        </div>}
+      </div>
+      {id==='stack'?<StackScene queue={mode===1} step={step}/>:<Diagram rows={rows} tree={id === 'graph'} />}
       <div className="sim-caption" aria-live="polite">
         <b>{step + 1} / {frames.length}</b><span>{caption}</span>
       </div>
@@ -133,7 +179,7 @@ function Player({ id }: { id: keyof typeof labs }) {
           onClick={() => { setPlaying(false); setStep(step - 1) }}><ChevronLeft size={18} /></button>
         <button type="button" aria-label="다음 단계" title="다음 단계" disabled={step === last}
           onClick={() => { setPlaying(false); setStep(step + 1) }}><ChevronRight size={18} /></button>
-        <button type="button" aria-label="초기화" title="초기화" onClick={reset}><RotateCcw size={16} /></button>
+        <button type="button" aria-label="초기화" title="초기화" onClick={()=>{reset();select(undefined)}}><RotateCcw size={16} /></button>
         <select aria-label="재생 속도" value={speed} onChange={event => setSpeed(Number(event.target.value))}>
           {[0.5, 1, 1.5, 2].map(value => <option key={value} value={value}>{value}×</option>)}
         </select>
