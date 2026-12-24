@@ -1,0 +1,4 @@
+{"updated":"2026-12-24","articles":[
+{"publisher":"React","date":"2024-12-05","title":"React 19 · Actions와 낙관적 업데이트","summary":"저장 요청을 보내면 서버 응답을 기다리는 동안 입력창을 어떻게 처리할까? React 19는 비동기 작업의 대기 상태를 다루는 Actions와 결과를 미리 보여주는 useOptimistic을 제공한다.","study":"실패 시 원래 값으로 돌아가는 경우와 서버에서 다시 읽어야 하는 경우를 구분해 보자.","url":"https://react.dev/blog/2024/12/05/react-19","topic":"http"},
+{"publisher":"Vite","date":"2024-11-26","title":"Vite 6 · Environment API","summary":"브라우저와 서버용 코드를 함께 다루던 도구에서 여러 실행 환경을 개별 설정하는 실험용 인터페이스를 소개했다. 프레임워크 개발자가 서로 다른 모듈 그래프를 관리할 때 쓰는 기능이다.","study":"빌드 시점과 실행 시점의 차이, 사용자에게 전달되는 파일의 범위를 설명해 보자.","url":"https://vite.dev/blog/announcing-vite6","topic":"deploy"},
+{"publisher":"Anthropic","date":"2024-11-25","title":"MCP · 외부 도구를 연결하는 공통 규약","summary":"프로그램마다 전용 연동 코드를 쓰던 문제를 줄이기 위해 클라이언트와 서버가 도구와 데이터를 주고받는 규칙을 공개했다.","study":"도구 목록 조회와 실행 권한 검사가 각각 어느 시점에 필요한지 설명해 보자.","url":"https://www.anthropic.com/news/model-context-protocol","topic":"mcp"}]}
