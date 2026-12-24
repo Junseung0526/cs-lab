@@ -23,23 +23,47 @@ export const schema = z.object({
 export type Data = z.infer<typeof schema>
 export const initial:Data={version:1,completed:{},recent:{},bookmarks:[],notes:{},highlights:{},sessions:[],attempts:[],wrong:{},reviews:{},interviews:[],plan:{role:'백엔드 개발자',level:1,date:'',minutes:30,priority:'CS',start:Date.now(),weeks:12,order:[]}}
 const key='cs-lab-v1'
+const draftKey=key+'-pending-notes'
+function drafts(){
+  try{return sessionStorage.getItem(draftKey)}catch{return null}
+}
+function cleanDraft(pending:string|null){
+  if(pending&&drafts()===pending){
+    try{sessionStorage.removeItem(draftKey)}catch{return}
+  }
+}
 type Lab={data:Data,error:string,ready:boolean,update:(patch:Partial<Data>)=>void}
 export const useLab=create<Lab>((change,read)=>({
   data:initial,error:'',ready:false,
   update(patch){
     const data={...read().data,...patch}
+    let pending:string|null=null
+    // A refresh can interrupt the IndexedDB transaction for the last keystroke.
+    if(patch.notes){
+      try{
+        pending=JSON.stringify(patch.notes)
+        sessionStorage.setItem(draftKey,pending)
+      }catch{pending=null}
+    }
     change({data})
-    set(key,data).catch(()=>change({error:'학습 기록 저장에 실패했습니다. JSON으로 백업한 뒤 저장 공간을 확인하세요.'}))
+    set(key,data).then(()=>cleanDraft(pending)).catch(()=>change({error:'학습 기록 저장에 실패했습니다. JSON으로 백업한 뒤 저장 공간을 확인하세요.'}))
   }
 }))
 export async function restoreBackup(data:Data){
   await set(key,data)
+  cleanDraft(drafts())
   useLab.setState({data,error:''})
 }
 export async function hydrate(){
   try{
     const saved=await get(key)
-    useLab.setState({data:saved===undefined?initial:schema.parse(saved),ready:true})
+    const data=saved===undefined?initial:schema.parse(saved)
+    const pending=drafts()
+    if(pending){
+      const notes=schema.shape.notes.parse(JSON.parse(pending))
+      await restoreBackup({...data,notes})
+      useLab.setState({ready:true})
+    }else useLab.setState({data,ready:true})
   }catch{
     useLab.setState({error:'학습 기록을 열 수 없습니다. 이 사이트의 브라우저 저장 권한을 확인하고 새로고침하세요.'})
   }
