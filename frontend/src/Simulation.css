@@ -105,3 +105,36 @@
   @keyframes sim-edge-draw { from { stroke-dashoffset: 120; } }
   @keyframes sim-pop { from { opacity: .54; scale: .94; } }
 }
+
+.prediction{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.prediction-question{font-size:16px;font-weight:620}
+.prediction-options,.prediction-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.cs-sim .prediction-options button{min-height:40px;min-width:60px;padding:8px 14px;transition:background-color .2s,border-color .2s}
+.cs-sim .prediction-options button[data-result=correct]{color:#05744f;background:#dcfae9;border-color:#44b184;opacity:1}
+.cs-sim .prediction-options button[data-result=wrong]{color:#ad2843;background:#ffeaf0;border-color:#e48393;opacity:1}
+.prediction-feedback{border-left:3px solid var(--accent);padding-left:12px;margin-top:14px;animation:enter .25s ease-out}
+.prediction-links{column-gap:18px}
+.cs-sim .prediction-links :is(button,a){color:var(--accent);font-size:13px;border:none;background:none;min-height:36px;padding:2px 0;display:inline-flex;align-items:center}
+.prediction-links :is(button,a):hover{text-decoration:underline}
+.cs-sim .sim-board{min-height:132px}
+.cs-sim .sim-controls button,.cs-sim .sim-controls select{min-height:41px;min-width:40px}
+@container (max-width:420px){
+.cs-sim .sim-controls select{margin-left:0}
+.cs-sim .sim-controls{gap:5px}
+.cs-sim .sim-controls button,.cs-sim .sim-controls select{padding:6px 8px}
+.cs-sim .prediction-options button{flex-grow:1;padding-inline:9px}
+.prediction-question{font-size:15px}
+}
+
+.cs-sim .sim-stack{display:grid;place-items:center;background:linear-gradient(130deg,var(--base),var(--soft));padding-block:14px}
+.cs-sim .sim-stack svg{width:min(100%,445px)}
+.cs-sim .sim-stack text{font-family:inherit;fill:inherit}
+.cs-sim .sim-stack g:first-child{fill:var(--ink)}
+.cs-sim .sim-stack .stack-block text{fill:var(--ink)}
+.cs-sim .sim-stack .stack-block rect[stroke="var(--accent)"][fill="var(--accent)"]+text{fill:white}
+@media(prefers-reduced-motion:no-preference){.stack-block{transition:transform .42s cubic-bezier(.24,.86,.35,1.06)}}
+@media(max-width:500px){
+.cs-sim{border-radius:12px}
+.cs-sim .sim-stack{padding-inline:5px}
+.cs-sim .sim-header{gap:8px}
+}
