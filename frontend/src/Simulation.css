@@ -1,0 +1,107 @@
+.cs-sim {
+  --sim-purple: var(--accent, #7053ed);
+  --sim-tint: color-mix(in srgb, var(--sim-purple) 12%, var(--paper));
+  container-type: inline-size;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 22px);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.cs-sim :is(header, strong, [role=group], button, .sim-caption, .sim-controls) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-sim header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  position: static;
+  height: auto;
+  padding: 0;
+  border: none;
+}
+
+.cs-sim strong { font-size: 16px; font-weight: 700; }
+.cs-sim strong svg { color: var(--sim-purple); }
+.cs-sim [role=group] { background: var(--soft); padding: 4px; gap: 2px; border-radius: 10px; }
+.cs-sim :is(button, select) {
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.cs-sim button:hover:not(:disabled) { border-color: var(--sim-purple); }
+.cs-sim button:disabled { cursor: default; opacity: .4; }
+.cs-sim button[aria-pressed=false] { color: var(--muted); background: transparent; border-color: transparent; }
+.cs-sim button[aria-pressed=true] { box-shadow: 0 1px 4px #3123750c; }
+.cs-sim :is(button, input, select):focus-visible { outline: 2px solid var(--sim-purple); outline-offset: 3px; }
+.cs-sim .sim-board {
+  margin-block: 16px;
+  padding: 16px;
+  background: radial-gradient(var(--line) .9px, transparent 1px) 0 0 / 14px 14px, var(--soft);
+  border-radius: 12px;
+  min-height: 178px;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+}
+.cs-sim .sim-guide { margin-top: 14px; }
+.cs-sim .sim-row > span { display: block; font-weight: 600; font-size: 13px; padding-bottom: 5px; }
+.cs-sim .sim-board svg { max-width: 100%; display: block; }
+.cs-sim .sim-board svg text {
+  text-anchor: middle;
+  font-weight: 600;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.cs-sim .sim-tree { width: min(100%, 360px); margin-inline: auto; }
+.cs-sim .sim-edge, .cs-sim .sim-node path { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.cs-sim .sim-edge.seen { stroke: var(--sim-purple); stroke-width: 2.5; }
+.cs-sim .sim-node :is(rect, circle) { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
+.cs-sim .sim-node.seen circle { fill: var(--sim-tint); stroke: var(--sim-purple); }
+.cs-sim .sim-node[data-active=true] :is(rect, circle) { fill: var(--sim-purple); stroke: var(--sim-purple); }
+.cs-sim .sim-node[data-active=true] text { fill: #fff; }
+.cs-sim button.sim-play { color: #fff; background: var(--sim-purple); border-color: var(--sim-purple); }
+.cs-sim .sim-caption { align-items: start; min-height: 46px; }
+.cs-sim .sim-caption b {
+  flex: none;
+  color: var(--ink);
+  background: var(--sim-tint);
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.cs-sim input[type=range] { width: 100%; height: 20px; cursor: pointer; accent-color: var(--sim-purple); margin: 10px 0; }
+.cs-sim .sim-controls { flex-wrap: wrap; gap: 6px; }
+.cs-sim .sim-controls select { margin-left: auto; }
+.cs-sim .sim-play { min-width: 98px; }
+.cs-sim .sim-play:hover { filter: brightness(.9); }
+.cs-sim footer { font-size: 12px; color: var(--muted); }
+.cs-sim footer { margin-top: 14px; }
+.cs-sim footer a { text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 440px) {
+  .cs-sim .sim-board { padding: 12px; }
+  .cs-sim :is(button, select) { min-height: 40px; padding: 5px 7px; }
+  .cs-sim .sim-play { min-width: 78px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-sim .sim-node :is(rect, circle, text) { transition: height .25s ease, y .25s ease, fill .2s ease; }
+  .cs-sim .sim-edge.seen { stroke-dasharray: 120; animation: sim-edge-draw .35s ease-out; }
+  .cs-sim .sim-node[data-active=true] { animation: sim-pop .28s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes sim-edge-draw { from { stroke-dashoffset: 120; } }
+  @keyframes sim-pop { from { opacity: .54; scale: .94; } }
+}
