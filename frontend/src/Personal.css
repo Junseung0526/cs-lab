@@ -11,7 +11,8 @@
 .personal .ps-chart .recharts-cartesian-axis-tick-value {fill:var(--muted)}
 .personal .ps-empty {text-align:center;padding:48px 16px;background:var(--soft);border-radius:12px}
 .personal .ps-empty a,.personal .between a,.personal .between span {color:var(--accent);font-size:14px}
-.personal .ps-group {display:grid;grid-template-columns:1.3fr 1fr .85fr 1.25fr;align-items:center;gap:14px;font-size:14px}
+.personal .ps-group {display:grid;grid-template-columns:1.3fr 1fr .85fr 1.25fr auto;align-items:center;gap:14px;font-size:14px}
+.personal .ps-training {display:inline-block;padding:6px 9px;border-radius:8px;background:var(--soft);color:var(--accent);font-weight:600;font-size:13px;justify-self:end}
 .personal .ps-group progress {width:100%;height:8px;border:none;border-radius:10px;overflow:hidden}
 .personal .ps-task {display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0;font-size:14px}
 .personal .ps-task span {color:var(--muted)}
@@ -26,10 +27,11 @@
 .personal .ps-import {position:relative;overflow:hidden}
 .personal .ps-import input {position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .personal .ps-import:focus-within {outline:3px solid var(--accent);outline-offset:3px}
-@media (max-width:700px) {
+@media (max-width:760px) {
   .personal .ps-form {grid-template-columns:minmax(0,1fr)}
   .personal .ps-group {grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
   .personal .ps-summary {gap:8px}
+  .personal .ps-group a {grid-column:1/-1;justify-self:stretch;text-align:center}
   .personal .ps-summary .pad {padding:12px;overflow-wrap:anywhere;word-break:normal}
   .personal .ps-summary strong {font-size:16px}
   .personal .ps-summary small {font-size:12px}
