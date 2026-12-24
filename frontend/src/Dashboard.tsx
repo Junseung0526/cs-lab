@@ -34,6 +34,7 @@ export default function Dashboard({streak}:{streak:number}){
  const t=recommended(data)
  const done=counts(data)
  const [now]=useState(()=>new Date())
+ const weak=data.attempts.findLast(a=>!a.correct&&data.wrong[a.id]&&!data.wrong[a.id].resolved)
  const due=topics.filter(t=>data.reviews[t.id]?.due<=+now)
  const recent=latest(data.recent).map(lookup).filter(t=>!!t).slice(0,4)
  
@@ -61,9 +62,9 @@ export default function Dashboard({streak}:{streak:number}){
  </section>
  <div className="rightcol">
  <Week/>
- <a href="#/cards" className="panel review lift">
- <div><h2>오늘의 복습</h2><p>{due.length?due.length+'개 개념을 복습할 시간이에요.':'오늘 예정된 복습이 없어요.'}</p>
- <span className="more">{due.length?'복습 시작':'플래시카드 연습'} <ArrowRight/></span></div>
+ <a href={weak?(weak.kind==='결과 예측'?'#/lab/':'#/quiz/')+weak.id:'#/cards'} className="panel review lift">
+ <div><h2>{weak?'다시 풀어볼 문제':'오늘의 복습'}</h2><p>{weak?lookup(weak.id)?.title:due.length?due.length+'개 개념을 복습할 시간이에요.':'오늘 예정된 복습이 없어요.'}</p>
+ <span className="more">{weak?weak.kind==='결과 예측'?'실습 다시 풀기':'오답 다시 풀기':due.length?'복습 시작':'플래시카드 연습'} <ArrowRight/></span></div>
  <svg width="84" height="84" viewBox="0 0 88 88" fill="none" aria-hidden>
  <g transform="rotate(-16 42 46)"><rect x="10" y="18" width="49" height="60" rx="8" fill="#b4a4fa"/><rect x="16" y="14" width="49" height="60" rx="8" fill="#dfd8ff" stroke="#fff" strokeWidth="2"/></g>
  <g transform="rotate(13 50 45)"><rect x="23" y="11" width="52" height="65" rx="9" fill="#8866ef"/><rect x="24" y="8" width="52" height="65" rx="9" fill="#f6f3ff" stroke="#c4b5ff"/><path d="M35 24h29m-29 9h19" stroke="#a893ff" strokeWidth="4" strokeLinecap="round"/><circle cx="50" cy="53" r="11" fill="#8060f6"/><path d="M45 53l4 4 6-8" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></g></svg></a>
