@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {ArrowRight,Bookmark,BookOpen,CheckCircle2,ChevronRight,ExternalLink,Highlighter,Search,StickyNote,Trash2} from 'lucide-react'
 import Fuse from 'fuse.js'
 import {topics,type Topic} from './content'
-import {groups,group,levels,lookup,latest} from './catalog'
+import {pathFor,groups,group,levels,lookup,latest} from './catalog'
 import {useLab} from './store'
 import Simulation from './Simulation'
 import {simulations} from './simulations'
@@ -64,6 +64,27 @@ function track(id:string){
  window.addEventListener('pagehide',record)
  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',record);window.removeEventListener('pagehide',record);record()}
 }
+const sections = [
+ ['intro','개념'],['principle','원리'],['example','예제'],['terms','용어'],['notes','메모']
+]
+function Contents(){
+ return <nav className="chapters" aria-label="강의 목차">
+ {sections.map(([target,label])=><button type="button" key={target} onClick={()=>{
+ const section=document.getElementById(target)
+ section?.focus({preventScroll:true})
+ section?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }}>{label}</button>)}
+ </nav>
+}
+function Example({code}:{code:string}){
+ const [notice,say]=useState('')
+ async function copy(){
+ try{await navigator.clipboard.writeText(code);say('복사 완료')}
+ catch{say('코드를 선택해 직접 복사하세요.')}
+ }
+ return <><div className="between"><h2>실무 예제</h2><button className="more" onClick={copy}>코드 복사</button></div>
+ {notice&&<small role="status">{notice}</small>}<pre><code>{code}</code></pre></>
+}
 function Lesson({t}:{t:Topic}){
  const {data,update}=useLab()
  const {id}=t
@@ -74,7 +95,7 @@ function Lesson({t}:{t:Topic}){
  const mark=(part:string)=>update({highlights:{...data.highlights,[id]:highlights.includes(part)?highlights.filter(v=>v!==part):[...highlights,part]}})
  function highlight(){
  const part=window.getSelection()?.toString().trim()
- if(!part||!document.getElementById('reading')?.innerText.includes(part)){notice('왼쪽 본문에서 강조할 문장을 먼저 선택하세요.');return}
+ if(!part||!document.getElementById('reading')?.innerText.includes(part)){notice('본문에서 강조할 문장을 먼저 선택하세요.');return}
  mark(part);notice('')
  }
  function rich(s:string){
@@ -89,6 +110,7 @@ function Lesson({t}:{t:Topic}){
  return parts.map((part,i)=>highlights.includes(part)?<mark key={i}>{part}</mark>:part)
  }
  useEffect(()=>track(id),[id])
+ const next=pathFor(data).find(topic=>topic.id!==id&&!data.completed[topic.id])
  const related=topics.filter(a=>t.prereqs.includes(a.id)||a.prereqs.includes(id)||a.category===t.category&&a.id!==id).slice(0,5)
  return <div className="stack">
  <div className="between"><a className="row muted" href={'#/library/'+t.category}><BookOpen size={17}/>{group(t.category).title}<ChevronRight size={15}/>{levels[t.level]}</a><div className="row"><Star id={id}/><button className={'btn '+(done?'secondary':'')} onClick={()=>{
@@ -98,19 +120,21 @@ function Lesson({t}:{t:Topic}){
  update({completed})
  }}><CheckCircle2 size={17}/>{done?'완료 취소':'학습 완료'}</button></div></div>
  <div><h1>{t.title}</h1><p className="muted mt-1">{t.en} · 면접 중요도 {['참고','보통','높음'][t.importance-1]}</p></div>
- <div className="filters">{['개념','퀴즈','면접 연습','학습 도우미'].map(label=><button key={label} className={'btn '+(view===label?'':'secondary')} onClick={()=>change(label)}>{label}</button>)}</div>
+ <div className="filters lesson-tabs">{['개념','퀴즈','면접 연습','학습 도우미'].map(label=><button key={label} className={'btn '+(view===label?'':'secondary')} aria-pressed={view===label} onClick={()=>change(label)}>{label}</button>)}</div>
  {view==='개념'?<div className="lesson">
+ <Contents/>
  <article className="stack reading" id="reading">
- <section className="panel pad"><p className="lead">{rich(t.definition)}</p><p>{rich(t.explanation)}</p><h2>왜 필요할까요?</h2><p>{rich(t.background)}</p></section>
- <section className="stack"><h2>동작 원리</h2>{simulations[id]?<Simulation id={id}/>:<Diagram topic={t}/>}</section>
- <section className="panel pad"><h2>실무 예제</h2><pre>{t.code}</pre><p>{rich(t.example)}</p>
+ <section id="intro" tabIndex={-1} className="panel pad"><p className="lead">{rich(t.definition)}</p><p>{rich(t.explanation)}</p><h2>왜 필요할까요?</h2><p>{rich(t.background)}</p></section>
+ <section className="stack" id="principle" tabIndex={-1}><h2>동작 원리</h2>{simulations[id]?<Simulation id={id}/>:<Diagram topic={t}/>}</section>
+ <section className="panel pad" id="example" tabIndex={-1}><Example code={t.code}/><p>{rich(t.example)}</p>
  <h2>언제 사용할까요?</h2><p><b>장점</b>　{rich(t.pros)}</p><p><b>제약</b>　{rich(t.cons)}</p>
  <h2>비슷한 기술과의 차이</h2><p>{rich(t.comparison)}</p><h2>흔한 오해 짚기</h2><p>{rich(t.myth)}</p></section>
- <section className="panel pad"><h2>핵심 용어</h2>{Object.entries(t.terms).map(([term,desc])=><p key={term}><b>{term}</b>　{rich(desc)}</p>)}<a className="more mt-5" href={t.source} target="_blank" rel="noreferrer">참고 자료 · {new URL(t.source).hostname}<ExternalLink/></a></section>
+ <section className="panel pad" id="terms" tabIndex={-1}><h2>핵심 용어</h2>{Object.entries(t.terms).map(([term,desc])=><p key={term}><b>{term}</b>　{rich(desc)}</p>)}<a className="more mt-5" href={t.source} target="_blank" rel="noreferrer">참고 자료 · {new URL(t.source).hostname}<ExternalLink/></a></section>
  <div className="between"><a className="btn secondary" href={'#/cards/'+id}>카드 복습</a><a className="btn" href={'#/quiz/'+id}>이해도 퀴즈<ArrowRight size={17}/></a></div>
+ {done&&<a className="panel pad between lift" href={next?'#/topic/'+next.id:'#/stats'}><div><small>{next?'다음 학습':'학습 결과'}</small><h3>{next?.title??'전체 학습 통계'}</h3></div><ArrowRight size={19}/></a>}
  </article>
  <aside className="stack">
- <section className="panel pad stack"><h3 className="row"><StickyNote size={18}/>학습 메모</h3>
+ <section className="panel pad stack" id="notes" tabIndex={-1}><h3 className="row"><StickyNote size={18}/>학습 메모</h3>
  <textarea className="field w-full" value={data.notes[id]??''} aria-label="학습 메모" rows={5} maxLength={5000} onChange={e=>update({notes:{...data.notes,[id]:e.target.value}})} placeholder="내 말로 정리해 보세요. 입력하면 자동 저장됩니다."/>
  <button className="btn secondary" onMouseDown={e=>e.preventDefault()} onClick={highlight}><Highlighter size={16}/>선택 문장 강조</button>
  {message&&<small role="status">{message}</small>}{highlights.map(s=><div className="row" key={s}><mark>{s}</mark><button aria-label="강조 삭제" className="ml-auto" onClick={()=>mark(s)}><Trash2 size={15}/></button></div>)}
