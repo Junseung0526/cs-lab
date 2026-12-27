@@ -53,3 +53,19 @@ test('모바일 각 메뉴와 실습에서 가로 스크롤이나 렌더링 오�
  }
  expect(errors).toEqual([])
 })
+
+test('모바일에서 강의 목차로 이동하고 학습 순서를 따른다',async({page})=>{
+ await page.setViewportSize({width:375,height:812})
+ await page.goto('./#/topic/stack')
+ const toc=page.getByRole('navigation',{name:'강의 목차'})
+ for(const [name,target] of [['원리','principle'],['예제','example'],['용어','terms'],['메모','notes']]){
+  await toc.getByRole('button',{name}).click()
+  await expect(page.locator('#'+target)).toBeFocused()
+  await expect(page.locator('#'+target)).toBeInViewport()
+ }
+ await page.getByRole('button',{name:'학습 완료',exact:true}).click()
+ const next=page.locator('article a[href^="#/topic/"]').last()
+ const href=await next.getAttribute('href')
+ await next.click()
+ await expect(page).toHaveURL(url=>url.hash===href&&url.hash!=='#/topic/stack')
+})
