@@ -18,6 +18,8 @@ npm run dev
 
 ```sh
 npm run check
+npx playwright install chromium --only-shell
+npm run e2e
 npm run preview
 ```
 
