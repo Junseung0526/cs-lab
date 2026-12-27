@@ -1,3 +1,4 @@
+import {simulations} from './simulations'
 import {ArrowRight,CalendarDays,ChevronRight,BookOpen,Clock3,Target,Check,Layers,Play,Mic, ListChecks,Boxes, CircleCheck} from 'lucide-react'
 import {useState} from 'react'
 import {useLab,day,counts} from './store'
@@ -47,7 +48,7 @@ export default function Dashboard({streak}:{streak:number}){
  <div className="meta">{group(t.category).title}<i/>{levels[t.level]}<i/><Clock3 size={15}/>약 {5+t.level*3}분</div>
  <a className="btn" href={'#/topic/'+t.id}>{data.recent[t.id]?'계속 학습하기':'학습 시작하기'}<ArrowRight size={17}/></a>
  </div>
- <a className="art" aria-label="스택과 큐 시뮬레이터" href="#/lab/stack"><img alt="" src={import.meta.env.BASE_URL+'stack.svg'}/></a>
+ <a className="art" aria-label={t.title+' 동작 원리'} href={(Object.hasOwn(simulations,t.id)?'#/lab/':'#/topic/')+t.id}><img alt="" src={import.meta.env.BASE_URL+'stack.svg'}/></a>
  </section>
  <div className="dashboard">
  <section><div className="between sectiontitle"><h2>분야별 학습</h2><a className="more" href="#/map">로드맵 보기 <ChevronRight/></a></div>
