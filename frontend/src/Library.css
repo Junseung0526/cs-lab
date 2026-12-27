@@ -18,3 +18,10 @@ mark{background:#ffed9c;color:#453817}
 .reading pre{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;padding:20px;background:#1c1d32;color:#dde0ff;border-radius:12px;margin:15px 0}
 @media(max-width:1060px){.lesson{grid-template-columns:100%}.lesson aside{position:static;max-height:none}}
 @media(max-width:600px){.filters .field{flex:1;min-width:0}.filters label.field{flex-basis:100%}.filters .btn{padding:8px 11px;font-size:13px}.reading{font-size:15px}}
+
+.chapters{grid-column:1/-1;display:flex;align-items:center;gap:24px;border-block:1px solid var(--line)}
+.chapters button{min-height:44px;padding-inline:6px;color:var(--nav);font-size:14px;font-weight:570}
+.chapters button:hover{color:var(--accent)}
+.lesson section[id]{scroll-margin-top:18px}
+.reading .pad .between h2{margin:0}
+@media(max-width:600px){.chapters{gap:0;justify-content:space-between}.chapters button{flex:1}.lesson-tabs{gap:5px}.lesson-tabs .btn{padding:9px 8px;flex:auto;min-height:42px}.reading .more{font-size:13px}}
