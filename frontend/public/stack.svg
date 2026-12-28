@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 116" shape-rendering="crispEdges">
 <style>
 @media(prefers-reduced-motion:no-preference){
-#eyes{transform-origin:104px 41px;animation:blink 4.8s steps(1) 1}
 #steam{animation:puff 2s steps(4) 2}
-@keyframes blink{48%{transform:scaleY(.15)}51%{transform:none}}
 @keyframes puff{to{transform:translate(-16px,8px);opacity:0}}
 }
 </style>
@@ -47,7 +45,7 @@
 <path fill="#0a251e" d="M82 26h39v2h3v26h-3v2H82v-2h-3V28h3z"/>
 <path fill="#1e5041" d="M84 28h35v2h2v22h-2v2H84v-2h-2V30h2z"/>
 <path fill="#40846a" d="M84 30h12v1H85v4h-1z"/>
-<g fill="#baffae"><path id="eyes" d="M94 35h4v7h-4zm13 0h4v7h-4z"/><path d="M96 45h3v2h7v-2h3v3h-3v2h-7v-2h-3z"/></g>
+<g fill="#baffae"><path d="M96 45h3v2h7v-2h3v3h-3v2h-7v-2h-3z"/></g>
 <path fill="#ffb093" d="M89 43h5v2h-5zm22 0h5v2h-5z"/>
 <path fill="#787c67" d="M76 63h9v4h-9zm37 0h13v3h-13z"/>
 <path fill="#ffb54d" d="M77 64h4v2h-4z"/><path fill="#81dc88" d="M122 64h3v1h-3z"/>
