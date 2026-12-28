@@ -1,6 +1,6 @@
 import {ReminderClock} from './Reminders'
 import {NetworkStatus} from './Install'
-import {BookTitle} from './GatherTitle'
+import {PageMark,PageTitle} from './PageMark'
 import {flushSync} from 'react-dom'
 import './Motion.css'
 import {lazy,useLayoutEffect, Suspense, useEffect,useRef,useState} from 'react'
@@ -100,8 +100,8 @@ export default function App(){
  {open&&<button className="scrim" onClick={()=>toggle(false)} aria-label="메뉴 닫기"/>}
  <aside className="sidebar">
  <a href="#/home" className="brand" aria-label="CS Lab" onClick={()=>toggle(false)}><img src={import.meta.env.BASE_URL+'lab.svg'} alt="" width="34"/><span>CS Lab</span></a>
- <nav>{sections.map(s=><div key={s.label}><div className="navlabel">{s.label}</div>{s.items.map(([p,label,Icon])=><a key={p} href={'#/'+p} title={label} onClick={()=>toggle(false)} aria-current={selected===p?'page':undefined}><Icon/>{<span>{label}</span>}{p==='wrong'&&Object.values(data.wrong).some(w=>!w.resolved)&&<b>{Object.values(data.wrong).filter(w=>!w.resolved).length}</b>}</a>)}</div>)}</nav>
- <a href="#/settings" className="config" title="설정" aria-current={selected==='settings'?'page':undefined} onClick={()=>toggle(false)}><Settings/><span>설정</span></a>
+ <nav>{sections.map(s=><div key={s.label}><div className="navlabel">{s.label}</div>{s.items.map(([p,label])=><a key={p} href={'#/'+p} title={label} onClick={()=>toggle(false)} aria-current={selected===p?'page':undefined}><PageMark page={p}/><span>{label}</span>{p==='wrong'&&Object.values(data.wrong).some(w=>!w.resolved)&&<b>{Object.values(data.wrong).filter(w=>!w.resolved).length}</b>}</a>)}</div>)}</nav>
+ <a href="#/settings" className="config" title="설정" aria-current={selected==='settings'?'page':undefined} onClick={()=>toggle(false)}><PageMark page="settings"/><span>설정</span></a>
  </aside>
  <div className="stage">
  <header className="top">
@@ -117,7 +117,7 @@ export default function App(){
  {error&&<p role="alert" className="p-4 bg-red-100 text-red-900">{error}</p>}
  {!ready?(!error&&<p className="empty">학습 기록을 불러오는 중…</p>):<main key={hash}>
  {page==='home'?<Dashboard streak={streak}/>:<>
- {page!=='topic'&&page!=='map'&&<div className="between heading">{page==='library'?<BookTitle title={name}/>:<h1>{name}</h1>}<a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
+ {page!=='topic'&&page!=='map'&&<div className="between heading"><PageTitle page={page} title={name}/><a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
  <Suspense fallback={<p className="empty">불러오는 중…</p>}>
  {['library','topic','lab','saved'].includes(page)?<Library page={page} id={id}/>:page==='map'?<Roadmap id={id}/>:['quiz','cards','wrong','interview'].includes(page)?<Practice page={page} id={id}/>:page==='review'?<ReviewSession id={id}/>:page==='rehearse'?<InterviewCompare id={id}/>:
  page==='datacenter'?<DataCenter/>:page==='workshop'?<Workshop/>:page==='journey'?<InternetTrip/>:page==='trends'?<Trends/>:<Personal page={page}/>}
