@@ -1,8 +1,10 @@
-import GatherTitle from './GatherTitle'
+import {ReminderClock} from './Reminders'
+import {NetworkStatus} from './Install'
+import {BookTitle} from './GatherTitle'
 import {flushSync} from 'react-dom'
 import './Motion.css'
 import {lazy,useLayoutEffect, Suspense, useEffect,useRef,useState} from 'react'
-import {Server,Armchair,Globe,LayoutDashboard,Map,Clock3,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,UserRound,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
+import {Bell,Server,Armchair,Globe,LayoutDashboard,Map,Clock3,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
 import Fuse from 'fuse.js'
 import {Button} from './components/ui/button'
 import {topics} from './content'
@@ -108,12 +110,14 @@ export default function App(){
  <button className="search" aria-label="통합 검색" onClick={()=>searching(true)}><Search size={18}/><span>개념, 용어, 메뉴 검색</span><kbd>{/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
  <a href="#/stats" className="streak" title="연속 학습 일수"><Flame size={19} fill="#ff933b" color="#ff842b"/>{streak}일 연속</a>
  <Button size="icon" variant="ghost" aria-label={dark?'라이트 모드':'다크 모드'} onClick={e=>switchTheme(e.currentTarget)}><Theme size={21}/></Button>
- <a href="#/settings" aria-label="개인 설정" className="avatar"><UserRound size={18}/></a>
+ <a href="#/settings" aria-label="앱 설치와 복습 알림" title="앱 설치와 복습 알림" className="avatar"><Bell size={19}/></a>
  </header>
+ <NetworkStatus/>
+ <ReminderClock/>
  {error&&<p role="alert" className="p-4 bg-red-100 text-red-900">{error}</p>}
  {!ready?(!error&&<p className="empty">학습 기록을 불러오는 중…</p>):<main key={hash}>
  {page==='home'?<Dashboard streak={streak}/>:<>
- {page!=='topic'&&page!=='map'&&<div className="between heading"><GatherTitle title={name} as="h1"/><a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
+ {page!=='topic'&&page!=='map'&&<div className="between heading">{page==='library'?<BookTitle title={name}/>:<h1>{name}</h1>}<a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
  <Suspense fallback={<p className="empty">불러오는 중…</p>}>
  {['library','topic','lab','saved'].includes(page)?<Library page={page} id={id}/>:page==='map'?<Roadmap id={id}/>:['quiz','cards','wrong','interview'].includes(page)?<Practice page={page} id={id}/>:page==='review'?<ReviewSession id={id}/>:page==='rehearse'?<InterviewCompare id={id}/>:
  page==='datacenter'?<DataCenter/>:page==='workshop'?<Workshop/>:page==='journey'?<InternetTrip/>:page==='trends'?<Trends/>:<Personal page={page}/>}
