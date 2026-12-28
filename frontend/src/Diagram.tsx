@@ -4,9 +4,9 @@ import type {Topic} from './content'
 import flows from './data/flows.json'
 import ConceptScene from './ConceptScene'
 const captions:Record<string,string[]>=flows
-export default function Diagram({topic}:{topic:Topic}){
+export default function Diagram({topic,startStep=0}:{topic:Topic,startStep?:number}){
  const labels=captions[topic.id]??topic.steps.map((_,i)=>String(i+1)+'단계')
- const [index,set]=useState(0)
+ const [index,set]=useState(Math.max(0,Math.min(startStep,topic.steps.length-1)))
  const [play,run]=useState(false)
  const [rate,speed]=useState(1)
  const end=topic.steps.length-1
