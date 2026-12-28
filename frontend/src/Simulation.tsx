@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SquareTerminal } from 'lucide-react'
-import { labs, type Row } from './simulations'
+import { labs, cpuExample, cpuFrames, sortExample, sortFrames, parseJobs, parseSort, type Row } from './simulations'
 import {useLab} from './store'
 import predictions from './data/predictions.json'
 import {schedule} from './provider'
@@ -25,8 +25,35 @@ function Tree({ visited }: { visited: (string | number)[] }) {
   </svg>
 }
 
+function SortBars({ line, width }: { line: Row; width: number }) {
+  const values = line.cells.map(Number)
+  const high = Math.max(0, ...values)
+  const scale = 114 / Math.max(1, high - Math.min(0, ...values))
+  const base = 4 + high * scale
+  const unit = Math.min(76, Math.max(36, width / values.length))
+  const size = unit * values.length
+  return <div className="sim-row">
+    <span>{line.label}</span>
+    <svg className="sort-bars" viewBox={`0 0 ${size} 150`} width={size} role="img"
+      aria-label={values.map((v, i) => (line.focus.includes(i) ? '선택 ' : '') + v).join(' · ')}>
+      <line x2={size} y1={base} y2={base} stroke="var(--muted)" />
+      {values.map((v, i) => {
+        // 두 정렬 모두 동점의 원래 순서를 유지하므로 같은 값은 등장 순서로 구분한다.
+        const occurrence = values.slice(0, i).filter(n => n === v).length
+        return <g key={v + '-' + occurrence} data-active={line.focus.includes(i)}
+          style={{transform: `translateX(${i * unit}px)`}}>
+          <rect x={3} y={base - Math.max(0, v * scale)} width={unit - 6}
+            height={Math.max(2, Math.abs(v * scale))} rx={4}/>
+          <text x={unit / 2} y={141}>{v}</text>
+        </g>
+      })}
+    </svg>
+  </div>
+}
+
 function DiagramRow({ line, width }: { line: Row; width: number }) {
   const { label, cells, focus, style } = line
+  if (style === 'sorting') return <SortBars line={line} width={width}/>
   const bars = style === 'bars'
   const gap = style === 'path' ? 22 : 6
   const height = bars ? 120 : 38
@@ -35,7 +62,7 @@ function DiagramRow({ line, width }: { line: Row; width: number }) {
   const nodes = []
   for (const [i, value] of cells.entries()) {
     const text = String(value)
-    const size = Math.min(width - 2, Math.max(bars ? 40 : 36, 20 + text.replace(/[^\x20-\x7e]/g, 'AA').length * 8))
+    const size = style === 'timeline' ? 26 : Math.min(width - 2, Math.max(bars ? 40 : 36, 20 + text.replace(/[^\x20-\x7e]/g, 'AA').length * 8))
     if (x + size > width && x > 1) {
       x = 1
       y += height + gap
@@ -73,18 +100,57 @@ function Diagram({ rows, tree }: { rows: Row[]; tree: boolean }) {
   return (
     <div ref={board} className="sim-board">
       {tree && <Tree visited={rows.at(-1)!.cells} />}
-      {rows.slice(tree ? 1 : 0).map(line => <DiagramRow key={line.label} line={line} width={width} />)}
+      {rows.slice(tree ? 1 : 0).map(line => <DiagramRow key={line.style === 'sorting' ? 'sorting' : line.label} line={line} width={width} />)}
     </div>
   )
 }
 
 
-export default function Simulation({ id }: { id: string }) {
-  if (!Object.hasOwn(labs, id)) return null
-  return <Player key={id} id={id as keyof typeof labs} />
+type Experiment = { values: number[] } | { jobs: typeof cpuExample }
+
+function ExperimentForm({ id, apply }: { id: 'sort' | 'cpu'; apply: (input?: Experiment) => void }) {
+  const [error, setError] = useState('')
+  return <form className="sim-inputs" onSubmit={event => {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    if (id === 'sort') {
+      const values = parseSort(String(fields.get('values')))
+      if (!values) return setError('−99부터 99까지 정수 2~8개를 쉼표나 공백으로 구분해 주세요.')
+      apply({ values })
+    } else {
+      const jobs = parseJobs(fields.getAll('arrival').map(String), fields.getAll('burst').map(String))
+      if (!jobs) return setError('도착은 0~9, 실행은 1~9 사이의 정수를 입력해 주세요.')
+      apply({ jobs })
+    }
+    setError('')
+  }} onReset={() => { setError(''); apply() }}>
+    {id === 'sort' ? <label>정렬할 배열 <small>−99~99 정수 2~8개</small>
+      <input className="field" name="values" maxLength={64} defaultValue={sortExample.join(', ')} />
+    </label> : <div className="sim-jobs">
+      <span>작업</span><span>도착 시각 (0~9)</span><span>실행 시간 (1~9)</span>
+      {cpuExample.map(({arrival, burst}, i) => {
+        const name = 'ABC'[i]
+        return <div key={name}>
+          <b>{name}</b>
+          <input aria-label={name + ' 도착 시각'} className="field" name="arrival" inputMode="numeric" defaultValue={arrival} />
+          <input aria-label={name + ' 실행 시간'} className="field" name="burst" inputMode="numeric" defaultValue={burst} />
+        </div>
+      })}
+    </div>}
+    <div className="row">
+      <button type="submit" className="sim-play">입력 적용</button>
+      <button type="reset">기본 예제로 복원</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+  </form>
 }
 
-function Player({ id }: { id: keyof typeof labs }) {
+export default function Simulation({ id, startStep = 0, practiceOnly = false }: { id: string; startStep?: number; practiceOnly?: boolean }) {
+  if (!Object.hasOwn(labs, id)) return null
+  return <Player key={id + ':' + startStep + ':' + practiceOnly} id={id as keyof typeof labs} startStep={startStep} practiceOnly={practiceOnly} />
+}
+
+function Player({ id, startStep, practiceOnly }: { id: keyof typeof labs; startStep: number; practiceOnly: boolean }) {
   const lab = labs[id]
   const {data,update}=useLab()
   const [choice,select]=useState<number>()
@@ -98,9 +164,13 @@ function Player({ id }: { id: keyof typeof labs }) {
   const correct=choice===result
   const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
-  const [step, setStep] = useState(0)
-  const frames = useMemo(()=>lab.run(mode === 1),[lab,mode])
+  const [input, setInput] = useState<Experiment>()
+  const frames = useMemo(() => {
+    if (!input) return lab.run(mode === 1)
+    return 'values' in input ? sortFrames(mode === 1, input.values) : cpuFrames(mode === 1, input.jobs)
+  }, [lab, mode, input])
   const last = frames.length - 1
+  const [step, setStep] = useState(() => Math.max(0, Math.min(last, Math.trunc(startStep) || 0)))
   const { rows, caption } = frames[step]
   const reset = () => {
     setPlaying(false)
@@ -145,7 +215,10 @@ function Player({ id }: { id: keyof typeof labs }) {
           ))}
         </div>
       </header>
-      <div className="prediction">
+      {!practiceOnly && (id === 'sort' || id === 'cpu') &&
+        <ExperimentForm id={id} apply={value => { reset(); select(undefined); setInput(value) }}/>}
+      {input && <p className="sim-guide" role="status">직접 입력한 예제 · 기본 예제로 복원하면 예측 문제를 풀 수 있습니다.</p>}
+      {!practiceOnly && !input && <div className="prediction">
         <div className="prediction-question">{prompt}</div>
         <div className="prediction-options">
           {options.map((option,i)=><button key={option} disabled={choice!==undefined}
@@ -160,7 +233,7 @@ function Player({ id }: { id: keyof typeof labs }) {
             <a href={'#/quiz/'+id}>응용 문제 →</a>
           </div>
         </div>}
-      </div>
+      </div>}
       {id==='stack'?<StackScene queue={mode===1} step={step}/>:<Diagram rows={rows} tree={id === 'graph'} />}
       <div className="sim-caption" aria-live="polite">
         <b>{step + 1} / {frames.length}</b><span>{caption}</span>
