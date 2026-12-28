@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Background, Controls, MarkerType, ReactFlow, type Node, type Edge } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { ArrowRight, CheckCircle2, Circle, List, Search, Workflow } from 'lucide-react'
@@ -16,56 +16,61 @@ function TopicMap({ items, completed, next }: {
   next?: string
 }) {
   const [tracing,trace] = useState('')
-  const selected = new Set(items.map(t => t.id))
-  const parents = new Set(items.flatMap(t => t.prereqs))
-  const prerequisites = [...parents].map(lookup).filter(t => t && !selected.has(t.id))
-  const depth = new Map<string, number>()
-  const layers: Topic[][] = []
+  // 호버로 연결선이 바뀌어도 카드의 측정값과 현재 시점을 유지한다.
+  const {nodes,depth}=useMemo(()=>{
+    const selected = new Set(items.map(t => t.id))
+    const parents = new Set(items.flatMap(t => t.prereqs))
+    const prerequisites = [...parents].map(lookup).filter(t => t && !selected.has(t.id))
+    const depth = new Map<string, number>()
+    const layers: Topic[][] = []
 
-  // pathFor는 모든 선수 개념을 해당 주제보다 앞에 둔다.
-  for (const topic of [...prerequisites, ...items]) {
-    if (!topic) continue
-    const level = selected.has(topic.id)
-      ? Math.max(-1, ...topic.prereqs.map(p => depth.get(p) ?? -1)) + 1
-      : 0
-    depth.set(topic.id, level)
-    layers[level] ??= []
-    layers[level].push(topic)
-  }
+    // pathFor는 모든 선수 개념을 해당 주제보다 앞에 둔다.
+    for (const topic of [...prerequisites, ...items]) {
+      if (!topic) continue
+      const level = selected.has(topic.id)
+        ? Math.max(-1, ...topic.prereqs.map(p => depth.get(p) ?? -1)) + 1
+        : 0
+      depth.set(topic.id, level)
+      layers[level] ??= []
+      layers[level].push(topic)
+    }
+
+    const nodes: Node[] = layers.flatMap((layer, level) => layer.map((t, i) => {
+      const done = !!completed[t.id]
+      const Status = done ? CheckCircle2 : Circle
+      const extra = !selected.has(t.id)
+      return {
+        id: t.id, position: { x: (i - (layer.length - 1) / 2) * 242, y: level * 144 },
+        className: [extra && 'rm-prior', next === t.id && 'rm-next', done && 'rm-done'].filter(Boolean).join(' '),
+        style: { width: 216, padding: 0 },
+        data: {
+          label: <a className="rm-topic nopan" href={'#/topic/' + t.id}
+            onPointerEnter={()=>trace(t.id)} onPointerLeave={()=>trace('')}
+            onFocus={()=>trace(t.id)} onBlur={()=>trace('')}>
+            <span className="between">
+              <span>{extra ? '선수 · ' + group(t.category).title : next === t.id ? '다음 추천' : levels[t.level]}</span>
+              <Status size={16} aria-label={done ? '완료' : '미완료'}/>
+            </span>
+            <strong>{t.title}</strong>
+            <span>{extra || next === t.id ? levels[t.level] + ' · ' : ''}중요도 {importance[t.importance]}</span>
+          </a>
+        }
+      }
+    }))
+
+    return {nodes,depth}
+  },[items,completed,next])
 
   const edges: Edge[] = items.flatMap(t => t.prereqs.filter(p => depth.has(p)).map(p => {
     const traced = p === tracing || t.id === tracing
     const active = traced || t.id === next || !!completed[p]
-    const stroke = active ? 'var(--accent)' : 'var(--muted)'
+    const stroke = active ? '#57cea0' : '#889d92'
     return {
       id: p + '-' + t.id, source: p, target: t.id, animated: traced || t.id === next,
       markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
       style: { stroke, strokeWidth: traced ? 3.5 : 2, opacity: tracing && !traced ? .32 : 1 }
     }
   }))
-  const nodes: Node[] = layers.flatMap((layer, level) => layer.map((t, i) => {
-    const done = !!completed[t.id]
-    const Status = done ? CheckCircle2 : Circle
-    const extra = !selected.has(t.id)
-    return {
-      id: t.id, position: { x: (i - (layer.length - 1) / 2) * 242, y: level * 144 },
-      className: [extra && 'rm-prior', next === t.id && 'rm-next', done && 'rm-done'].filter(Boolean).join(' '),
-      style: { width: 216, padding: 0 },
-      data: {
-        label: <a className="rm-topic nopan" href={'#/topic/' + t.id}
-          onPointerEnter={()=>trace(t.id)} onPointerLeave={()=>trace('')}
-          onFocus={()=>trace(t.id)} onBlur={()=>trace('')}>
-          <span className="between">
-            <span>{extra ? '선수 · ' + group(t.category).title : next === t.id ? '다음 추천' : levels[t.level]}</span>
-            <Status size={16} aria-label={done ? '완료' : '미완료'}/>
-          </span>
-          <strong>{t.title}</strong>
-          <span>{extra || next === t.id ? levels[t.level] + ' · ' : ''}중요도 {importance[t.importance]}</span>
-        </a>
-      }
-    }
-  }))
-
   return <div className="rm-graph">
     <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.1, maxZoom: 1.1 }}
       minZoom={0.22} maxZoom={1.8} nodesDraggable={false} nodesConnectable={false}
@@ -77,7 +82,7 @@ function TopicMap({ items, completed, next }: {
         'controls.zoomOut.ariaLabel':'축소',
         'controls.fitView.ariaLabel':'전체 보기'
       }}>
-      <Background gap={18} size={1.3} color="var(--line)" />
+      <Background gap={18} size={1.3} color="#828d84" />
       <Controls showInteractive={false} position="bottom-left" />
     </ReactFlow>
   </div>
