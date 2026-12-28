@@ -26,6 +26,24 @@ const feed = z.object({attemptedAt:time,items:z.array(item).max(projects.length)
     f.items.every(r=>Date.parse(r.checkedAt)<=Date.parse(f.attemptedAt)))
 export type Feed = z.infer<typeof feed>
 
+export const releaseHistory=z.array(z.object({release:item,read:z.boolean(),saved:z.boolean()}))
+  .refine(rows=>new Set(rows.map(row=>row.release.html_url)).size===rows.length)
+type History=z.infer<typeof releaseHistory>
+
+export function releaseLists(feed:Feed|null|undefined,history:History=[]){
+  const byUrl=new Map(history.map(row=>[row.release.html_url,row]))
+  const all=(feed?.items??[]).map(release=>{
+    const record=byUrl.get(release.html_url)
+    return {release,read:record?.read??false,saved:record?.saved??false}
+  }).sort((a,b)=>Date.parse(b.release.published_at)-Date.parse(a.release.published_at))
+  return {all,unread:all.filter(r=>!r.read),saved:history.filter(r=>r.saved)}
+}
+
+export function markRelease(history:History=[],entry:History[number]){
+  const others=history.filter(r=>r.release.html_url!==entry.release.html_url)
+  return entry.read||entry.saved?[entry,...others]:others
+}
+
 export async function readJson(response:Response, limit:number) {
   if (!response.ok || !response.body) throw new Error('릴리스 응답 없음')
   const reader=response.body.getReader()
