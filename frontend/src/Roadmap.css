@@ -101,3 +101,15 @@
   .rm-graph { height: 65svh; }
   .rm-list li { padding: 16px; }
 }
+
+@media(prefers-reduced-motion:no-preference){
+  .rm-graph .react-flow__edge-path {transition:stroke .2s,stroke-width .2s,opacity .2s}
+  .rm-topic,.rm-list li {animation:rm-rise .26s ease-out backwards}
+  .rm-list li:nth-child(2),.rm-graph .react-flow__node:nth-child(2) .rm-topic {animation-delay:45ms}
+  .rm-list li:nth-child(3),.rm-graph .react-flow__node:nth-child(3) .rm-topic {animation-delay:90ms}
+  .rm-topic strong,.rm-list strong,.rm-groups svg {transition:translate .2s}
+  .rm-topic:is(:hover,:focus-visible,:active) strong,.rm-list a:is(:hover,:focus-visible,:active) strong {translate:3px 0;color:var(--accent)}
+  .rm-groups a:is(:hover,:focus-visible,:active) svg {translate:0 -2px}
+  .rm-switch button[aria-pressed=true] svg {animation:rm-rise .22s ease-out}
+}
+@keyframes rm-rise{from{opacity:.35;translate:0 7px}}
