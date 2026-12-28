@@ -70,6 +70,7 @@ test('정렬과 CPU 실습에 직접 입력해 결과를 확인하고 기본 예
   await apply.click()
   await expect(prediction).toHaveCount(0)
   await slider.press('End')
+  await page.getByRole('button',{name:'도표',exact:true}).click()
   await expect(page.locator('.sort-bars text')).toHaveText(['-99','0','1','2','3','5','5','7'])
   await checkWidth(page)
   await restore.click()
@@ -83,6 +84,7 @@ test('정렬과 CPU 실습에 직접 입력해 결과를 확인하고 기본 예
   await page.getByLabel('A 실행 시간').fill('1')
   await apply.click()
   await expect(prediction).toHaveCount(0)
+  await page.getByRole('button',{name:'도표',exact:true}).click()
   for (const [name,order] of [['선착순 · FCFS','쉼BBCA'],['라운드 로빈','쉼BCAB']]) {
     await page.getByRole('button',{name,exact:true}).click()
     await slider.press('End')
