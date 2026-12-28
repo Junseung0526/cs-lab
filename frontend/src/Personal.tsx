@@ -1,3 +1,5 @@
+import Install from './Install'
+import Reminders from './Reminders'
 import {dayNumber,weeklySkills} from './weekly'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -141,33 +143,26 @@ function Stats() {
 function Goals() {
   const {data,update} = useLab()
   const {plan} = data
-  const [today] = useState(() => day(Date.now()))
   const [message,setMessage] = useState('')
   function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fields = new FormData(e.currentTarget)
     const start = Date.now()
-    const date = String(fields.get('date'))
-    const duration = date ? dayNumber(new Date(date+'T12:00').getTime()) - dayNumber(start)+1 : 84
-    if (duration < 1 || duration>728) {
-      setMessage('목표일은 오늘부터 104주 이내로 정해 주세요.')
-      return
-    }
     const next = schema.shape.plan.safeParse({
       role:String(fields.get('role')).trim(), priority:String(fields.get('priority')), level:Number(fields.get('level')),
-      date, minutes:Number(fields.get('minutes')), start, weeks:Math.ceil(duration/7), order:[]
+      date:'', minutes:Number(fields.get('minutes')), start, weeks:Number(fields.get('weeks')), order:[]
     })
     if (!next.success || !next.data.role) {
       setMessage('목표 직무와 학습 조건을 확인해 주세요.')
       return
     }
-    const keys=['role','priority','level','date','minutes'] as const
-    if (keys.every(k=>plan[k]===next.data[k]) && day(plan.start)===today) {
+    const keys=['role','priority','level','weeks','minutes'] as const
+    if (keys.every(k=>plan[k]===next.data[k])) {
       setMessage('같은 조건의 학습 계획이 있어 직접 조정한 순서까지 유지했어요.')
       return
     }
     update({plan:next.data})
-    setMessage('오늘부터 '+next.data.weeks+'주 계획을 만들었어요.')
+    setMessage(next.data.weeks+'주 계획을 만들었어요.')
   }
   return <section className="panel pad stack">
     <h2>학습 목표</h2>
@@ -176,7 +171,7 @@ function Goals() {
       <label>현재 수준<select className="field" name="level" defaultValue={plan.level}>
         {levels.slice(1).map((l,i)=><option key={l} value={i+1}>{l}</option>)}
       </select></label>
-      <label>취업 목표일 · 비워 두면 12주<input type="date" className="field" name="date" defaultValue={plan.date} min={today}/></label>
+      <label>학습 기간(주)<input type="number" className="field" name="weeks" min={1} max={104} required defaultValue={plan.weeks}/></label>
       <label>하루 학습 시간(분)<input className="field" required type="number" name="minutes" min={1} max={1440} defaultValue={plan.minutes}/></label>
       <label>우선 학습 분야<select className="field" name="priority" defaultValue={plan.priority}>
         {groups.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
@@ -226,7 +221,7 @@ function Plan() {
   },[plan.order])
   const order = pathFor(data)
   const total = plan.date ? dayNumber(new Date(plan.date+'T12:00').getTime())-dayNumber(plan.start)+1 : plan.weeks*7
-  const [today] = useState(() => day(Date.now()))
+  const firstIncomplete=order.find(t=>!data.completed[t.id])?.id
   if (!Number.isFinite(total) || total<1 || total>728) return <Goals/>
   const budget = total * plan.minutes
   const focus = [
@@ -241,8 +236,10 @@ function Plan() {
   const sum = weights.reduce((a,b)=>a+b,0)
   const days = Array.from({length:total},(_,i) => {
     const date = day(addDays(plan.start,i))
-    const label = view==='일간' ? date : view==='주간' ? Math.floor(i/7)+1+'주차' : date.slice(0,7)
-    return {date,label,tasks:[] as {page:string,id:string}[]}
+    const number=i+1
+    const label = view==='일간' ? number+'일차' : view==='주간' ? Math.floor(i/7)+1+'주차'
+      : (Math.floor(i/28)*4+1)+'~'+Math.min(Math.floor(i/28)*4+4,plan.weeks)+'주차'
+    return {date,label,number,tasks:[] as {page:string,id:string}[]}
   })
   let elapsed=0
   order.forEach((t,i)=>{
@@ -273,15 +270,15 @@ function Plan() {
   return <>
     <section className="panel pad stack">
       <div className="between"><h2>{plan.role} · {plan.weeks}주 과정</h2><a href="#/settings">목표 변경 →</a></div>
-      <p>{day(plan.start)}부터 {total}일 · 하루 {plan.minutes}분 · 총 {Math.floor(budget/60)}시간 {budget%60}분</p>
+      <p>{total}일 과정 · 하루 {plan.minutes}분 · 총 {Math.floor(budget/60)}시간 {budget%60}분</p>
       {fullStack?<p>풀스택 실습 · 검색 화면에서 API, 데이터베이스, 배포까지 이어지는 과제 {Object.keys(projects).length}개가 개념 학습일에 포함돼요.</p>:
-        <button className="btn secondary justify-self-start" onClick={()=>{update({plan:{...plan,role:'풀스택 개발자'}});setMessage('기존 순서와 목표일을 유지하고 풀스택 실습을 반영했어요.')}}>풀스택 개발자로 전환</button>}
-      {budget < order.length*10 && <p>주제당 평균 학습 시간이 10분 미만이에요. 긴 단원은 학습 시간을 늘리거나 목표일을 조정할 수 있어요.</p>}
+        <button className="btn secondary justify-self-start" onClick={()=>{update({plan:{...plan,role:'풀스택 개발자'}});setMessage('기존 순서와 학습 기간을 유지하고 풀스택 실습을 반영했어요.')}}>풀스택 개발자로 전환</button>}
+      {budget < order.length*10 && <p>주제당 평균 학습 시간이 10분 미만이에요. 긴 단원은 학습 시간을 늘리거나 기간을 조정할 수 있어요.</p>}
       <p>선수 지식을 먼저 배치하고, 현재 수준보다 어려운 개념과 직무 관련 분야에 시간을 더 배정해요. 화살표로 순서를 바꿀 수 있어요.</p>
-      <div className="row">{['일간','주간','월간'].map(v=><button key={v} aria-pressed={v===view} className={v===view?'btn':'btn secondary'} onClick={()=>setView(v)}>{v}</button>)}</div>
+      <div className="row">{['일간','주간','4주씩'].map(v=><button key={v} aria-pressed={v===view} className={v===view?'btn':'btn secondary'} onClick={()=>setView(v)}>{v}</button>)}</div>
       <div role="status">{message}</div>
     </section>
-    {Object.entries(buckets).map(([label,entries])=>entries && <details className="panel pad" key={label} open={entries.some(d=>d.date===today)}>
+    {Object.entries(buckets).map(([label,entries])=>entries && <details className="panel pad" key={label} open={entries.some(d=>d.tasks.some(t=>t.page==='topic'&&t.id===firstIncomplete))}>
       <summary>{label} · {entries.length*plan.minutes}분 · {entries.reduce((n,d)=>n+d.tasks.length,0)}개 활동</summary>
       {entries.flatMap(d=>d.tasks.map(({page,id})=>{
         const i=order.findIndex(t=>t.id===id)
@@ -292,7 +289,7 @@ function Plan() {
           : review && day(review.due-(review.days*86400000 || 600000))>=d.date
         return <div className="ps-task" key={d.date+id} id={page==='topic'?'ps-topic-'+id:undefined}>
           {done ? <CheckCircle2 aria-label="완료" color="var(--accent)" size={18}/> : <Circle aria-label="예정" size={18}/>}
-          <span>{d.date.slice(5).replace('-','/')}</span>
+          <span>{d.number}일차</span>
           <a href={'#/'+page+'/'+id}>{t.title} · {page==='topic'?'개념':page==='quiz'?'퀴즈':'카드'}{page==='topic'&&fullStack&&projects[id]&&<small className="block mt-1">실습 · {projects[id]}</small>}</a>
           {page==='topic' && <div className="row">
             <button aria-label={t.title+' 앞당기기'} disabled={!i} onClick={()=>move(i,-1)}><ArrowUp size={18}/></button>
@@ -390,6 +387,6 @@ function Backup({refresh}:{refresh:()=>void}) {
 export default function Personal({page}:{page:string}) {
   const [version,setVersion] = useState(0)
   return <div className="personal stack">
-    {page==='stats'?<Stats/>:page==='plan'?<Plan/>:<><Goals key={version}/><Backup refresh={()=>setVersion(version+1)}/></>}
+    {page==='stats'?<Stats/>:page==='plan'?<Plan/>:<><Install/><Reminders/><Goals key={version}/><Backup refresh={()=>setVersion(version+1)}/></>}
   </div>
 }
