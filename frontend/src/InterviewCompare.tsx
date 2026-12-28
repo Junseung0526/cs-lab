@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {ArrowRight, Check, Minus, Timer} from 'lucide-react'
+import {ArrowRight, Check, Minus} from 'lucide-react'
 import {lookup} from './catalog'
 import {useLab, type Data} from './store'
 import './InterviewCompare.css'
@@ -45,7 +45,10 @@ function AnswerRound({scenario, second, finish}:{scenario:Scenario, second:boole
   if (!review) return <>
     <div className="between">
       <strong>{title}</strong>
-      <span className="row rc-time" role="timer"><Timer size={16}/>{seconds}초</span>
+      <span className="row rc-time" role="timer"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" strokeWidth="2">
+        <circle cx="10" cy="10" r="8" stroke="var(--line)"/>
+        <circle cx="10" cy="10" r="8" transform="rotate(-90 10 10)" stroke="currentColor" pathLength="60" strokeDasharray="60" strokeDashoffset={60-seconds}/>
+      </svg>{seconds}초</span>
     </div>
     <textarea className="field" rows={6} aria-label={title} autoFocus={second} maxLength={3000} value={text}
       placeholder="면접에서 말하듯 적어 보세요." onChange={e=>{
