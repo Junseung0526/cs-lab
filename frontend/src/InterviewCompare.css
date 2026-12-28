@@ -21,3 +21,14 @@
   .rehearse nav .btn {flex:auto;padding:9px}
   .rehearse .stack>.btn {justify-self:stretch}
 }
+
+.rehearse label:has(:checked) b {color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  .rehearse .rc-time circle+circle {transition:stroke-dashoffset .85s linear}
+  .rehearse .rc-pair section,.rehearse textarea {animation:rc-compare .28s ease-out backwards}
+  .rehearse .rc-pair section+section {animation-delay:.08s}
+  .rehearse .rc-pair li.selected svg,.rehearse label input:checked {animation:rc-confirm .24s ease-out}
+  .rehearse .rc-pair li.selected svg {animation-delay:.2s;animation-fill-mode:backwards}
+}
+@keyframes rc-compare {from{opacity:.25;translate:0 8px}}
+@keyframes rc-confirm {from{scale:.6;opacity:0}70%{scale:1.15}}
