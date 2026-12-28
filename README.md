@@ -4,6 +4,14 @@
 
 개발자 취업 준비를 위한 한국어 학습 앱입니다. 처음에는 대시보드의 스택과 큐에서 A, B를 넣고 두 자료구조에서 어떤 값이 먼저 나오는지 비교해 보세요. 퀴즈에서 틀린 문제는 오답 노트에 남고 복습 카드의 다음 학습일이 앞당겨집니다.
 
+## 바로 연습하기
+
+- 대시보드의 픽셀 컴퓨터를 누르면 스택과 큐에 같은 블록을 넣고 꺼낼 수 있습니다. 드래그하거나 슬라이더를 움직여 각도를 조절하세요.
+- [정렬](https://junseung0526.github.io/cs-lab/#/lab/sort)과 [CPU](https://junseung0526.github.io/cs-lab/#/lab/cpu) 실습은 입력값을 바꿔 비교할 수 있습니다.
+- [오답 노트](https://junseung0526.github.io/cs-lab/#/wrong)에서 15분 복습을 열면 오답 원인에 맞춰 원리 확인, 변형 문제, 꼬리 질문 순서로 진행합니다.
+- [면접 답변 비교](https://junseung0526.github.io/cs-lab/#/rehearse)는 스택과 큐, TCP, RAG 질문을 60초씩 두 번 연습합니다. 마지막에 비교 결과를 저장하면 [주간 실력 점검](https://junseung0526.github.io/cs-lab/#/stats)에 자가 점검 결과가 반영됩니다.
+- 새 학습 계획의 기본 직무는 풀스택 개발자입니다. 기존 계획은 학습 계획 화면에서 순서를 유지한 채 전환할 수 있습니다.
+
 ## 실행
 
 Node.js 24와 npm을 사용합니다.
@@ -36,3 +44,6 @@ React와 TypeScript, Tailwind, shadcn/ui 방식의 로컬 버튼, React Flow, Re
 공개 저장소의 main으로 푸시하면 GitHub Actions가 검사 후 Pages에 정적 파일만 올립니다. Settings → Pages → Source에서 GitHub Actions를 선택합니다. 경로가 달라지면 `frontend/vite.config.ts`의 base를 변경하세요. 배포 실패 시 이전 사이트가 유지됩니다. 재실행은 Actions의 Pages에서 Run workflow를 선택합니다. 이전 버전으로 되돌릴 때는 해당 변경 커밋을 git revert하고 main에 푸시합니다.
 
 앱 실행에는 환경변수와 API 키가 필요 없습니다. 실시간 외부 호출 없이 수록된 강의로 면접과 질문을 연습합니다.
+
+
+[기술 트렌드](https://junseung0526.github.io/cs-lab/#/trends)의 공식 릴리스는 배포 시점과 매일 한국 시각 오전 7시 37분에 예약된 워크플로에서 갱신합니다. 일부 프로젝트 조회가 실패하면 이전 배포의 확인 시각과 정보를 유지합니다. 한국어 해설은 별도 편집합니다. 로컬에서 릴리스를 확인하려면 frontend에서 빌드한 뒤 Node.js 24로 `node scripts/releases.mjs`를 실행하고 미리보기를 엽니다.
