@@ -26,7 +26,7 @@ export default function Diagram({topic}:{topic:Topic}){
  {i>0&&<><path d="M-93 0h32m-6 -5 6 5 -6 5" stroke={i<=index?'var(--accent)':'var(--muted)'} fill="none" strokeWidth="2"/>
  {index===i&&<circle key={index} className="packet" cx="-65" cy="0" r="4" fill="var(--accent)"/>}</>}
  <rect x="-57" y="-40" width="114" height="80" rx="14" stroke={i<=index?'var(--accent)':'var(--line)'} strokeWidth="1.5" fill={i===index?'var(--accent)':'var(--base)'}/>
- <g fill={i===index?'white':'var(--ink)'} textAnchor="middle" fontWeight="600"><text y="-8" fontSize="14">{i+1}</text><text y="18" fontSize="15">{label}</text></g>
+ <g fill={i===index?'var(--paper)':'var(--ink)'} textAnchor="middle" fontWeight="600"><text y="-8" fontSize="14">{i+1}</text><text y="18" fontSize="15">{label}</text></g>
  </g>)}
  </svg>
  <p aria-live="polite" aria-atomic="true"><b>{index+1} / {end+1}　</b>{topic.steps[index]}</p>
