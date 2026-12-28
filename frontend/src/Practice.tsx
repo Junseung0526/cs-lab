@@ -141,7 +141,8 @@ function Wrong() {
         <textarea aria-label={topic.title+' 오답 원인'} className="field" value={note.reason} maxLength={2000} rows={2}
           placeholder="헷갈린 이유를 적어 보세요. 자동으로 저장돼요." onChange={e => save({reason:e.target.value})}/>
         <div className="pr-row">
-          <a className="btn" href={'#/quiz/'+id}>보충 문제 풀기</a>
+          {!note.resolved&&<a className="btn" href={'#/review/'+id}>15분 맞춤 복습</a>}
+          <a className="btn secondary" href={'#/quiz/'+id}>보충 문제 풀기</a>
           <button className="btn secondary" onClick={() => save({resolved:!note.resolved})}>{note.resolved ? '다시 복습하기' : '해결 완료'}</button>
           {simulations[id]&&<a className="btn secondary" href={'#/lab/'+id}>실습으로 다시 확인</a>}
           <LessonLink topic={topic}/>
@@ -194,6 +195,9 @@ function Interview({ topic }: { topic?: Topic }) {
   const current = order[offset % order.length]
   const history = data.interviews.filter(i => i.mode === mode)
   return <>
+    {!running && <a className="panel pad lift between" href={'#/rehearse/'+(['stack','tcp','rag'].includes(current.id)?current.id:'stack')}>
+      <div><h2>면접 답변 비교</h2><p className="pr-muted">60초씩 두 번 답하고, 두 번째 답변에 무엇을 더 담았는지 확인하세요.</p></div><ArrowRight size={20}/>
+    </a>}
     {!running && <section className="panel pr-block">
       <h2>어떤 면접을 연습할까요?</h2>
       <div className="pr-row">
