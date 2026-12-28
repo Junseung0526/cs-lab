@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect,useRef,useState} from 'react'
-import {LayoutDashboard,Map,Clock3,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,UserRound,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
+import {Server,Armchair,Globe,LayoutDashboard,Map,Clock3,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,UserRound,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
 import Fuse from 'fuse.js'
 import {Button} from './components/ui/button'
 import {topics} from './content'
@@ -13,8 +13,12 @@ const Personal=lazy(()=>import('./Personal'))
 const Roadmap=lazy(()=>import('./Roadmap'))
 const InterviewCompare=lazy(()=>import('./InterviewCompare'))
 const ReviewSession=lazy(()=>import('./ReviewSession'))
+const DataCenter=lazy(()=>import('./DataCenter'))
+const Workshop=lazy(()=>import('./Workshop'))
+const InternetTrip=lazy(()=>import('./InternetTrip'))
 const sections=[
  {label:'학습',items:[['home','대시보드',LayoutDashboard],['map','학습 로드맵',Map],['library','기술 백과사전',BookOpen],['lab','시뮬레이터',Boxes]]},
+ {label:'실험실',items:[['datacenter','가상 데이터센터',Server],['workshop','개발자 작업실',Armchair],['journey','인터넷 여행',Globe]]},
  {label:'연습',items:[['quiz','퀴즈',ListChecks],['cards','플래시카드',Layers],['wrong','오답 노트',NotebookPen],['interview','모의 면접',Mic]]},
  {label:'관리',items:[['plan','학습 계획',CalendarDays],['saved','내 보관함',Bookmark],['stats','학습 통계',ChartNoAxesColumn],['trends','기술 트렌드',TrendingUp]]}
 ] as const
@@ -98,7 +102,8 @@ export default function App(){
  {page==='home'?<Dashboard streak={streak}/>:<>
  {page!=='topic'&&page!=='map'&&<div className="between heading"><h1>{name}</h1><a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
  <Suspense fallback={<p className="empty">불러오는 중…</p>}>
- {['library','topic','lab','saved'].includes(page)?<Library page={page} id={id}/>:page==='map'?<Roadmap id={id}/>:['quiz','cards','wrong','interview'].includes(page)?<Practice page={page} id={id}/>:page==='review'?<ReviewSession id={id}/>:page==='rehearse'?<InterviewCompare id={id}/>:page==='trends'?<Trends/>:<Personal page={page}/>}
+ {['library','topic','lab','saved'].includes(page)?<Library page={page} id={id}/>:page==='map'?<Roadmap id={id}/>:['quiz','cards','wrong','interview'].includes(page)?<Practice page={page} id={id}/>:page==='review'?<ReviewSession id={id}/>:page==='rehearse'?<InterviewCompare id={id}/>:
+ page==='datacenter'?<DataCenter/>:page==='workshop'?<Workshop/>:page==='journey'?<InternetTrip/>:page==='trends'?<Trends/>:<Personal page={page}/>}
  </Suspense></>}
  </main>}
  </div>
