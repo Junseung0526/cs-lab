@@ -10,6 +10,9 @@ describe('개인 학습실', () => {
   it('기본 12주 계획에서 모든 강의를 한 번씩 배치한다', () => {
     const html = renderToStaticMarkup(createElement(Personal,{page:'plan'}))
     expect(html).toContain('풀스택 개발자')
+    expect(html).toContain('1주차')
+    expect(html).toContain('84일차')
+    expect(html).not.toMatch(/\d{4}-\d{2}|\d{2}\/\d{2}/)
     expect(html.match(/실습 · /g)).toHaveLength(9)
     expect(html.match(/<summary>/g)).toHaveLength(12)
     expect(html.match(/href="#\/topic\//g)).toHaveLength(topics.length)
