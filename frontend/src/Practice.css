@@ -50,7 +50,7 @@
   gap:4px;
 }
 .practice a:hover:not(.btn) {text-decoration:underline}
-.practice .pr-choice, .practice .pr-card {
+.practice .pr-choice, .practice .pr-face {
   width:100%;
   padding:16px;
   border-radius:12px;
@@ -61,7 +61,7 @@
   gap:14px;
   transition:background-color .15s, border-color .15s;
 }
-.practice .pr-choice:enabled:hover,.practice .pr-card:hover {background:var(--soft);border-color:var(--accent)}
+.practice .pr-choice:enabled:hover,.practice .pr-card:hover .pr-face {background:var(--soft);border-color:var(--accent)}
 .practice .pr-choice b {
   width:28px;height:28px;display:grid;place-items:center;
   flex:none;font-weight:600;font-size:14px;color:var(--muted);
@@ -71,14 +71,22 @@
 .practice .pr-choice svg {margin-left:auto;flex:none}
 .practice .pr-choice[data-mark=yes] {background:#1ba87712;border-color:#1ba877}
 .practice .pr-choice[data-mark=no] {background:#e4626010;border-color:#e46260}
-.practice .pr-card {
+.practice .pr-card {width:100%;perspective:2400px;border-radius:12px}
+.practice .pr-faces {display:grid;transform-style:preserve-3d}
+.practice .pr-card[aria-expanded=true] .pr-faces {transform:rotateY(180deg)}
+.practice .pr-answer {transform:rotateY(180deg);background:var(--soft);border-color:var(--accent)}
+.practice .pr-face {
+  backface-visibility:hidden;
+  grid-area:1/1;
+  min-width:0;
   min-height:300px;
   flex-direction:column;
   justify-content:center;
   text-align:center;
   padding:32px;
 }
-.practice .pr-card span {color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+.practice .pr-face[aria-hidden=true] {user-select:none;pointer-events:none}
+.practice .pr-face>span {color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
 .practice pre,.practice .pr-feedback {
   border-radius:12px;
   background:var(--soft);
@@ -94,6 +102,21 @@
 .practice label input[type=checkbox] {accent-color:var(--accent);width:16px;height:16px;vertical-align:middle}
 @media (max-width:600px){
   .practice select.field {width:100%}
-  .practice .pr-card {padding:16px}
+  .practice .pr-face {padding:16px}
   .practice .pr-row .pr-muted {margin-left:0}
 }
+
+@media(prefers-reduced-motion:no-preference){
+  .practice .pr-faces {transition:transform .44s cubic-bezier(.24,.7,.28,1)}
+  .practice .pr-item,.practice .pr-card {animation:pr-deal .26s ease-out}
+  .practice .pr-card+.pr-row {animation:pr-reveal .25s .14s backwards}
+  .practice .pr-feedback,.practice details[open]>p {animation:pr-reveal .24s ease-out}
+  .practice .pr-choice[data-mark=yes] svg path {stroke-dasharray:24;animation:pr-check .32s ease-out}
+  .practice .pr-choice[data-mark=no] b {animation:pr-retry .29s ease-in-out}
+  .practice .pr-choice b {transition:background-color .18s,color .18s}
+  .practice .pr-choice:enabled:is(:hover,:focus-visible) b {background:var(--accent);color:var(--paper)}
+}
+@keyframes pr-deal {from{opacity:.4;translate:8px 0}}
+@keyframes pr-reveal {from{opacity:0;translate:0 6px}}
+@keyframes pr-check {from{stroke-dashoffset:24}}
+@keyframes pr-retry {25%,75%{translate:-3px 0}50%{translate:3px 0}}
