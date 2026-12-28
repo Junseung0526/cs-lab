@@ -127,7 +127,14 @@ main{width:100%;max-width:1320px;margin:auto;padding:32px clamp(28px,3.25vw,60px
 .mini .sidebar a{padding:0;justify-content:center}
 .mini .navlabel{padding-inline:0;text-align:center}
 }
-@media(max-height:850px){.sidebar nav a{height:37px}.navlabel{padding-top:15px}.brand{height:67px}}
+@media(max-height:1050px){
+ .sidebar nav{margin-bottom:10px}
+ .sidebar nav a{height:clamp(35px,4.3vh,42px);margin:1px 0}
+ .navlabel{padding-block:12px 4px}
+ .brand{height:62px}
+ .config{flex:none;height:42px;padding-top:6px}
+}
+@media(pointer:coarse){.sidebar nav a{min-height:43px}}
 @media(max-width:1280px){
 :root{--side:210px}
 main{padding:26px 28px 40px}
