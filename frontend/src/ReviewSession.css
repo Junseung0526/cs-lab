@@ -12,3 +12,14 @@
 .review-session-feedback p + p{margin-top:6px}
 .review-session details[open] summary{margin-bottom:8px}
 @media(max-width:420px){.review-session-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(prefers-reduced-motion:no-preference){
+  .review-session-stages li[aria-current] {position:relative;border-color:var(--line)}
+  .review-session-stages li[aria-current]::before {content:'';position:absolute;inset:-3px 0 auto;height:3px;background:var(--accent);transform-origin:left;animation:review-progress .38s ease-out}
+  .review-session>.stack[tabindex],.review-session-feedback {animation:review-change .24s ease-out}
+  .review-session-choice {transition:border-color .2s,background-color .2s}
+  .review-session-choice input:checked,.review-session h2.row svg {animation:review-confirm .3s ease-out}
+}
+@keyframes review-progress {from{transform:scaleX(0)}}
+@keyframes review-change {from{opacity:.3;translate:0 7px}}
+@keyframes review-confirm {0%{scale:.8}55%{scale:1.18}}
