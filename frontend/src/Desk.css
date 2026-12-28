@@ -1,0 +1,47 @@
+.art{perspective:650px}
+.desk-art{position:absolute;width:100%;height:100%;transition:transform .34s ease-out;transform:var(--tilt,none)}
+.desk-gaze{transform:var(--look,none);transition:transform .14s}
+.desk-gaze path{transform-origin:102px 39px;animation:blink 4s steps(1) 1}
+@keyframes blink{48%{transform:scaleY(.2)}52%{transform:none}}
+.art>span{display:flex;gap:5px;align-items:center;position:absolute;right:0;bottom:6%;color:#ffecaf;border:1px solid #fff5b857;border-radius:6px;padding:5px 9px;background:#16372ef0;font-size:13px;font-weight:650;transition:background .2s,color .2s}
+.art:is(:hover,:focus-visible)>span{background:#ffd05b;color:#16372e}
+.bench-dialog{width:min(630px,94vw);margin:auto;color:var(--ink);background:var(--paper);border-radius:16px;box-shadow:0 28px 90px #00150d55;overflow:auto}
+.bench-dialog::backdrop{background:#031a14ad;backdrop-filter:blur(6px)}
+.bench-dialog[open]{animation:boot .32s cubic-bezier(.16,1,.3,1)}
+@keyframes boot{0%{opacity:.2;transform:scale(.55,.04)}40%{opacity:1;transform:scale(1,.09)}}
+body:has(dialog[open]){overflow:hidden}
+.bench-dialog section{padding:clamp(14px,3vw,25px)}
+.bench-dialog h2{font-size:22px;margin:0}.bench-dialog .between button{width:40px;height:40px;display:grid;place-items:center}
+.workbench{container-type:inline-size;display:flex;margin-top:12px;border-radius:12px;background:radial-gradient(#a3efd534 1px,transparent 1px) 0 0/16px 16px,#122f28;color:#fff9e6;touch-action:pan-y;cursor:grab;user-select:none;overflow:hidden}
+.workbench:active{cursor:grabbing}
+.bench-lane{width:50%;padding:18px 0;text-align:center;perspective:690px}
+.bench-lane+.bench-lane{border-left:1px solid #c5ffe421}
+.bench-lane h3 span{font:12px monospace;color:#9ce6bb}
+.bench-view{position:relative;height:4.9em;margin:.35em auto .65em;font-size:clamp(24px,7.75cqw,46px);transform:rotateX(-18deg) rotateY(var(--yaw));transform-style:preserve-3d}
+.bench-base{width:4.9em;height:2.5em;position:absolute;left:50%;bottom:0;transform:translate(-50%,50%) rotateX(90deg);border:1px solid #afffd194;background:repeating-linear-gradient(90deg,#94eabd52 0 1px,transparent 1px .5em),repeating-linear-gradient(#94eabd52 0 1px,transparent 1px .5em),#2c6552;box-shadow:0 6px #0b1d15}
+.bench-slot,.bench-cube{position:absolute;bottom:0;width:1em;height:1em;transform-style:preserve-3d}
+.bench-slot{left:calc(50% - .5em);transition:transform .44s cubic-bezier(.2,.85,.3,1.1)}
+.bench-cube{animation:drop-cube .5s cubic-bezier(.2,.75,.28,1)}
+@keyframes drop-cube{from{transform:translateY(-2.2em) rotateY(85deg) scale(.3)}72%{transform:translateY(.03em) scaleY(.9)}88%{transform:translateY(-.12em)}}
+.bench-cube>*{position:absolute;inset:0;background:var(--block);border:1px solid #0e271f;border-radius:7%;backface-visibility:hidden;display:grid;place-items:center;color:#122f28;box-shadow:inset 0 2px #ffffff5e}
+.bench-cube b{font-size:.54em;transform:translateZ(.926em)}
+.bench-cube i:nth-child(2){transform:rotateX(90deg) translateZ(.5em);background:color-mix(in srgb,var(--block),white 38%)}
+.bench-cube i:nth-child(3){transform:rotateY(90deg) translateZ(.5em);background:color-mix(in srgb,var(--block),black 27%)}
+.bench-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(.5em);background:color-mix(in srgb,var(--block),black 15%)}
+.bench-slot.depart .bench-cube{animation:release-block .42s ease-in forwards}
+@keyframes release-block{to{transform:translate3d(0,-1.7em,1em) rotateY(80deg) scale(.25);opacity:0}}
+.bench-lane+.bench-lane .depart .bench-cube{animation-name:dequeue-block}
+@keyframes dequeue-block{to{transform:translate3d(-1em,-.6em,.6em) rotateZ(-20deg) scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bench-slot.depart{display:none}}
+.bench-caption{font-size:13px;color:#badacb}
+.bench-caption output{display:block;margin-top:6px;font:bold 14px monospace;color:#fff}
+.bench-angle{justify-content:center;font-size:13px;padding:17px 0;color:var(--muted)}
+.bench-angle span{text-align:right;min-width:4ch}
+.bench-angle input{accent-color:var(--accent);width:45%;cursor:ew-resize}
+.bench-actions{gap:8px}
+.bench-actions button{flex:1;padding:10px 5px;min-height:44px}
+.bench-actions button:last-child{flex:0 0 44px}
+.bench-result{margin-bottom:18px;text-align:center;font-weight:600;font-size:14px}
+.bench-result span{display:block;animation:enter .25s}
+@media(max-width:680px){.art>span{right:12%;font-size:11px;padding:3px 6px;bottom:7%}}
+@media(prefers-reduced-motion:reduce){.desk-art,.desk-gaze{transform:none}}
