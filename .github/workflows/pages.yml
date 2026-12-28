@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '37 22 * * *' # 매일 한국 시각 07:37
+    - cron: '37 10,22 * * *' # 매일 한국 시각 07:37, 19:37
 permissions:
   contents: read
 concurrency:
