@@ -17,13 +17,18 @@
 .dc-fan{animation:dc-spin linear infinite}
 .dc-flash{animation:dc-blink 1.9s steps(1) infinite}
 .dc-stream{stroke-dasharray:9 47;animation:dc-packet .52s linear infinite}
-.dc-arrive{animation:dc-land .38s ease-out}
+.dc-shock{animation:dc-shock .32s ease-out}
+.dc-alarm,.dc-scan{pointer-events:none;opacity:0}
+.dc-alarm{animation:dc-alarm .65s ease-out}
+.dc-scan{animation:dc-scan .72s ease-in-out}
+@keyframes dc-shock{15%{transform:translate(-5px,2px)}38%{transform:translateX(4px)}64%{transform:translateX(-2px)}}
+@keyframes dc-alarm{0%{opacity:1}100%{transform:scale(2.4);opacity:0}}
+@keyframes dc-scan{10%,80%{opacity:1}100%{transform:translateY(-123px);opacity:0}}
 .dc[data-paused=true] .dc-floor *{animation-play-state:paused}
-.dc[data-paused=true] .dc-arrive{animation:none}
+.dc[data-paused=true] :is(.dc-hoist,.dc-racks span){transition:none}
 @keyframes dc-spin{to{transform:rotate(360deg)}}
 @keyframes dc-packet{to{stroke-dashoffset:-56}}
 @keyframes dc-blink{15%,57%,85%{opacity:.18}40%,66%,96%{opacity:1}}
-@keyframes dc-land{0%{opacity:.55;transform:translateY(-15px)}65%{transform:translateY(2px)}}
 .dc-control{padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px}
 .dc-control label{font-weight:600}
 .dc-control label b{color:var(--accent);font-size:20px}
@@ -37,6 +42,10 @@
 .dc-stats b+b,.dc-racks>div>b{color:var(--dc-alert)}
 .dc-task{color:var(--accent);background:var(--soft);padding:13px 18px;border-radius:10px}
 .dc-task b{margin-right:10px}
+.dc-task[data-success=true]{background:#176447;color:#fff}
+.dc-task svg{display:inline-block;vertical-align:middle;margin-right:8px;color:#c5ffad;animation:dc-cleared .48s ease-out}
+.dc[data-paused=true] .dc-task svg{animation-duration:0s}
+@keyframes dc-cleared{0%{transform:scale(.4) rotate(-35deg)}60%{transform:scale(1.25)}}
 .dc-racks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
 .dc-racks>div{padding:14px;font-size:14px}
 .dc-racks>div>div+div{height:7px;background:#274251;border-radius:5px;margin:10px 0;overflow:hidden}
