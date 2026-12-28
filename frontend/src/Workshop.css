@@ -1,0 +1,66 @@
+.workshop header,.workshop header div,.workshop button,.workshop .ws-tools,.ws-items a{display:flex;align-items:center;gap:8px}
+.workshop header,.workshop .ws-tools{flex-wrap:wrap;justify-content:space-between}
+.workshop header{margin-bottom:14px}
+.workshop header:not(:first-child){margin-top:24px}
+.workshop header div{gap:2px;padding:3px;border-radius:12px;background:var(--rail)}
+.workshop h2 span{color:var(--accent);font-size:15px;margin-left:5px}
+.workshop button{font-size:14px;color:var(--nav);padding:0 12px;min-height:40px;border-radius:9px;font-weight:550;justify-content:center}
+.workshop button:hover,.workshop header>button{background:var(--soft);color:var(--accent)}
+.workshop header button[aria-pressed=true]{background:#184d3b;color:white}
+.workshop .ws-tools{justify-content:start;padding:5px 10px}
+.ws-tools small{margin-left:auto;padding:0 6px}
+.ws-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:20px}
+.ws-items a{padding:15px;gap:14px}
+.ws-items small{display:block;margin-top:2px}
+.ws-items svg{color:var(--accent)}
+.ws-items svg:last-child{margin-left:auto}
+.ws-art{position:relative;overflow:hidden;border-radius:12px 12px 0 0;isolation:isolate}
+.ws-art svg{width:100%;height:auto;display:block}
+.ws-art[data-period="0"]{--sky:#6aabdb;--horizon:#fee7bb;--distant:#b49089;--near:#576082;--mid:#7b748b;--wall:#b67d69;--light:#bfc4cd}
+.ws-art[data-period="1"]{--sky:#92669d;--horizon:#ffad6b;--distant:#c06d75;--near:#4b436a;--mid:#805476;--wall:#774654;--light:#ffd279}
+.ws-art[data-period="2"]{--sky:#171f4b;--horizon:#5763a4;--distant:#474579;--near:#22223e;--mid:#38345e;--wall:#342e4c;--light:#ffe497}
+.ws-art :is(stop,path,rect,g){transition:fill 1s,stop-color 1s,opacity .7s,transform 1.2s cubic-bezier(.4,0,.2,1)}
+.ws-orbit{transform:translate(-17px,-10px)}
+.ws-art[data-period="1"] .ws-orbit{transform:translate(16px,18px)}
+.ws-art[data-period="2"] .ws-orbit{transform:translate(24px,70px)}
+.ws-art:not([data-period="2"]) .ws-stars,.ws-art[data-lit=false] .ws-lamp{opacity:0}
+.ws-art[data-period="2"] .ws-clouds{opacity:.09}
+.ws-art .ws-clouds{animation:ws-drift 28s ease-in-out infinite alternate;opacity:.55}
+.ws-art .ws-glint{animation:ws-glitter 2s ease-in-out infinite alternate}
+.ws-art .ws-steam{animation:ws-float 2.7s ease-out infinite}
+.ws-art .ws-mote{animation:ws-float 9s ease-out infinite}
+.ws-art .ws-tail{transform-origin:36px 26px;animation:ws-wag 2.7s ease-in-out infinite alternate}
+.ws-art .ws-breathe{animation:ws-breath 2.2s steps(3) infinite alternate}
+.ws-art .ws-pet{animation:ws-hop .5s ease-out}
+.ws-art .ws-heart{animation:ws-float 1.7s ease-out forwards}
+.ws-art .ws-eyes{animation:ws-blink 5s steps(1) infinite}
+.ws-art .ws-typing{stroke-dasharray:25;animation:ws-code 4s steps(10) infinite}
+.ws-art .ws-caret{animation:ws-cursor 4s steps(10) infinite,ws-glitter .52s steps(1) infinite alternate}
+.ws-art .ws-arrive{animation:ws-hop .5s ease-out}
+.ws-art .ws-arrive:nth-child(even){animation-delay:.13s;animation-fill-mode:both}
+.ws-art button{position:absolute;min-height:44px;min-width:44px}
+.ws-art button:hover,.ws-art button:focus-visible{background:#fff5ad18;outline:2px dashed #ffe9a4}
+.ws-art .ws-switch{left:77%;top:35%;width:17%;height:35%}
+.ws-art .ws-cat{left:11%;top:53%;width:20%;height:31%}
+.ws-art:has(.ws-cat:hover) .ws-tail{animation-duration:.5s}
+.ws-preview{pointer-events:none;position:absolute;top:8px;left:8px;background:#211f38c9;color:#fff6d8;padding:5px 9px;font-size:13px;border-radius:7px}
+@keyframes ws-code{0%,12%{stroke-dashoffset:25}76%,100%{stroke-dashoffset:0}}
+@keyframes ws-cursor{0%,12%{transform:none}76%,100%{transform:translateX(25px)}}
+@keyframes ws-drift{from{transform:translateX(-22px)}to{transform:translateX(37px)}}
+@keyframes ws-glitter{to{opacity:.15}}
+@keyframes ws-float{0%,100%{opacity:0}25%{opacity:1}100%{transform:translate(5px,-21px)}}
+@keyframes ws-wag{from{transform:rotate(-16deg)}to{transform:rotate(30deg)}}
+@keyframes ws-breath{to{transform:translateY(-1.4px)}}
+@keyframes ws-hop{0%,100%{transform:none}40%{transform:translateY(-6px)}70%{transform:translateY(1px)}}
+@keyframes ws-blink{96%{opacity:.1}100%{opacity:1}}
+@media(max-width:540px){.workshop button{padding:0 8px;font-size:13px;gap:5px}.ws-tools small{width:100%;padding-bottom:6px}.workshop header:not(:first-child){margin-top:16px}}
+@media(prefers-reduced-motion:reduce){.ws-art *{animation:none!important;transition:none!important}.ws-art .ws-caret{transform:translateX(25px)}}
+.ws-art .ws-window{left:4%;top:5%;width:34%;height:45%}
+.ws-rain path{animation:ws-downpour linear infinite}
+.ws-tools button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
+@keyframes ws-downpour{to{transform:translate(-24px,116px)}}
+@media(prefers-reduced-motion:reduce){.ws-rain path{transform:translateY(32px)}.ws-rain path:nth-child(3n){transform:translateY(53px)}.ws-rain path:nth-child(even){transform:translateY(80px)}}
+@media(max-width:375px){
+ .workshop .ws-tools{gap:2px;padding-inline:4px;justify-content:space-evenly}
+ .workshop .ws-tools button{padding:0 4px;gap:3px;min-height:44px}
+}
