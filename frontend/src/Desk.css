@@ -1,14 +1,7 @@
-.art{perspective:650px}
-.desk-art{position:absolute;width:100%;height:100%;transition:transform .34s ease-out;transform:var(--tilt,none)}
-.desk-gaze{transform:var(--look,none);transition:transform .14s}
-.desk-gaze path{transform-origin:102px 39px;animation:blink 4s steps(1) 1}
-@keyframes blink{48%{transform:scaleY(.2)}52%{transform:none}}
 .art>span{display:flex;gap:5px;align-items:center;position:absolute;right:0;bottom:6%;color:#ffecaf;border:1px solid #fff5b857;border-radius:6px;padding:5px 9px;background:#16372ef0;font-size:13px;font-weight:650;transition:background .2s,color .2s}
 .art:is(:hover,:focus-visible)>span{background:#ffd05b;color:#16372e}
 .bench-dialog{width:min(630px,94vw);margin:auto;color:var(--ink);background:var(--paper);border-radius:16px;box-shadow:0 28px 90px #00150d55;overflow:auto}
 .bench-dialog::backdrop{background:#031a14ad;backdrop-filter:blur(6px)}
-.bench-dialog[open]{animation:boot .32s cubic-bezier(.16,1,.3,1)}
-@keyframes boot{0%{opacity:.2;transform:scale(.55,.04)}40%{opacity:1;transform:scale(1,.09)}}
 body:has(dialog[open]){overflow:hidden}
 .bench-dialog section{padding:clamp(14px,3vw,25px)}
 .bench-dialog h2{font-size:22px;margin:0}.bench-dialog .between button{width:40px;height:40px;display:grid;place-items:center}
@@ -44,4 +37,27 @@ body:has(dialog[open]){overflow:hidden}
 .bench-result{margin-bottom:18px;text-align:center;font-weight:600;font-size:14px}
 .bench-result span{display:block;animation:enter .25s}
 @media(max-width:680px){.art>span{right:12%;font-size:11px;padding:3px 6px;bottom:7%}}
-@media(prefers-reduced-motion:reduce){.desk-art,.desk-gaze{transform:none}}
+.lab-island{position:absolute;height:100%;width:100%;overflow:visible;pointer-events:none}
+.hero .art{perspective:940px}
+.hero .art>span{right:4%;bottom:6%}
+@media(prefers-reduced-motion:no-preference){
+ .lab-island{transform:rotateY(calc(var(--sky-x,0)*8deg)) rotateX(calc(var(--sky-y,0)*-5deg));transition:transform .45s ease-out;animation:island-entry .86s cubic-bezier(.17,.82,.22,1) both}
+ .island-float{animation:island-rise 5.4s ease-in-out infinite;transition:scale .42s;transform-origin:200px 120px}
+ .art:is(:hover,:focus-visible) .island-float{scale:1.04}
+ .island-rear,.island-front,.desk-gaze{transition:transform .38s ease-out}
+ .island-rear{transform:translate(calc(var(--sky-x,0)*-8px),calc(var(--sky-y,0)*-4px))}
+ .island-front{transform:translate(calc(var(--sky-x,0)*15px),calc(var(--sky-y,0)*9px))}
+ .desk-gaze{transform:translate(calc(var(--sky-x,0)*5px),calc(var(--sky-y,0)*4px))}
+ .pc-eyes{transform-origin:186px 77px;animation:island-blink 4.7s steps(1) infinite}
+ .fall-foam{stroke-dasharray:4 10 20 25;animation:island-flow 1.4s linear infinite}
+ .island-bus{animation:island-circuit 2s linear infinite}
+ .island-light{animation:island-glow 2s ease-in-out infinite alternate}
+ .island-cube{animation:island-rise 3.5s ease-in-out infinite}
+ .bench-dialog[open]::backdrop{animation:enter .3s ease-out}
+}
+@keyframes island-entry{from{opacity:.1;translate:3% 24%;scale:.72}}
+@keyframes island-rise{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+@keyframes island-flow{to{stroke-dashoffset:-59}}
+@keyframes island-circuit{to{stroke-dashoffset:-63}}
+@keyframes island-blink{93%{transform:scaleY(.15)}96%{transform:none}}
+@keyframes island-glow{to{opacity:.17}}
