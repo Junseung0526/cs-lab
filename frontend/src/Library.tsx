@@ -1,3 +1,4 @@
+import SubjectArt from './SubjectArt'
 import {useEffect,useState} from 'react'
 import {ArrowRight,Bookmark,BookOpen,CheckCircle2,ChevronRight,ExternalLink,Highlighter,Search,StickyNote,Trash2} from 'lucide-react'
 import Fuse from 'fuse.js'
@@ -33,7 +34,7 @@ function TopicList({page,id}:{page:string,id?:string}){
  <select aria-label="분야" className="field" value={cat} onChange={e=>set(e.target.value)}><option value="">전체 분야</option>{groups.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select>
  <select aria-label="난이도" className="field" value={level} onChange={e=>levelSet(+e.target.value)}>{levels.map((l,i)=><option key={l} value={i}>{l}</option>)}</select>
  </div>}
- <div className="between"><b>{items.length}개 개념</b><a href="#/map" className="more">로드맵 보기<ChevronRight/></a></div>
+ <div className="between flex-wrap"><div className="row subject-heading">{cat&&!saved&&<SubjectArt key={cat} id={cat}/>}<b>{cat&&!saved&&group(cat).title+' · '}{items.length}개 개념</b></div><a href="#/map" className="more">로드맵 보기<ChevronRight/></a></div>
  {!items.length&&<p className="panel empty">{saved?'보관한 항목이 없습니다.':'검색어 또는 필터를 바꿔 보세요.'}</p>}
  <div className="lesson-list">{items.map(t=>{
  const {icon:Icon,title,color}=group(t.category)
