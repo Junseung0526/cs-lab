@@ -1,0 +1,29 @@
+.subject-art{overflow:visible}
+.subject-art .signal{opacity:0}
+.subject-art .keyhole,.subject-art .robot-eyes,.subject-art .disk-write{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ :is(.subject:is(:hover,:focus-visible,:active),.subject-heading) .subject-art{
+   .disk-head{animation:read-disk .74s steps(4)}
+   .disk-write{animation:write-disk .65s steps(5)}
+   .robot-eyes{animation:wake .9s steps(3)}
+   .robot-light{animation:signal-led .43s steps(2) 2}
+   .rack-a{animation:signal-led .36s steps(2) 2}
+   .rack-b{animation:signal-led .36s .18s steps(2) 2}
+   .bolt{animation:thunder .76s steps(4)}
+   .signal{animation:connect .82s steps(14)}
+   .node-top{animation:signal-led .52s}
+   .node-left{animation:signal-led .4s .38s}
+   .node-right{animation:signal-led .4s .53s}
+   .shackle{animation:lock .82s steps(6)}
+   .keyhole{animation:turn-key .34s .45s steps(5)}
+ }
+}
+@keyframes read-disk{20%,50%{transform:translateX(-3px)}}
+@keyframes write-disk{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+@keyframes wake{0%,20%{transform:scaleY(.15)}35%{transform:scaleY(1.25)}55%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+@keyframes signal-led{25%{fill:#244237}60%{fill:#a4ff5d;filter:drop-shadow(0 0 2px #7bdf42)}}
+@keyframes thunder{0%,42%{transform:translateY(-3px);opacity:0}20%,62%{transform:translateY(1px);opacity:1;filter:drop-shadow(0 0 2px #ffb937)}}
+@keyframes connect{0%{stroke-dasharray:0 15;opacity:1}68%{stroke-dasharray:15 0;opacity:1}100%{stroke-dasharray:15 0;opacity:0}}
+@keyframes lock{0%,33%{transform:translateY(-3px)}51%{transform:translateY(1px)}66%{transform:translateY(-1px)}78%,100%{transform:none}}
+@keyframes turn-key{50%{transform:rotate(90deg);fill:#03855e}}
+.dark .subject-art{background:#e8ebd9;outline:2px solid #e8ebd9;border-radius:6px;padding:2px}
