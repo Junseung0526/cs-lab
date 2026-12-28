@@ -1,3 +1,4 @@
+import GatherTitle from './GatherTitle'
 import SubjectArt from './SubjectArt'
 import {useEffect,useState} from 'react'
 import {ArrowRight,Bookmark,BookOpen,CheckCircle2,ChevronRight,ExternalLink,Highlighter,Search,StickyNote,Trash2} from 'lucide-react'
@@ -114,13 +115,13 @@ function Lesson({t}:{t:Topic}){
  const next=pathFor(data).find(topic=>topic.id!==id&&!data.completed[topic.id])
  const related=topics.filter(a=>t.prereqs.includes(a.id)||a.prereqs.includes(id)||a.category===t.category&&a.id!==id).slice(0,5)
  return <div className="stack">
- <div className="between"><a className="row muted" href={'#/library/'+t.category}><BookOpen size={17}/>{group(t.category).title}<ChevronRight size={15}/>{levels[t.level]}</a><div className="row"><Star id={id}/><button className={'btn '+(done?'secondary':'')} onClick={()=>{
+ <div className="between"><a className="row muted" href={'#/library/'+t.category}><BookOpen size={17}/>{group(t.category).title}<ChevronRight size={15}/>{levels[t.level]}</a><div className="row"><Star id={id}/><button aria-pressed={done} className={'btn lesson-complete '+(done?'secondary':'')} onClick={()=>{
  const completed={...data.completed}
  if(done)delete completed[id]
  else completed[id]=Date.now()
  update({completed})
  }}><CheckCircle2 size={17}/>{done?'완료 취소':'학습 완료'}</button></div></div>
- <div><h1>{t.title}</h1><p className="muted mt-1">{t.en} · 면접 중요도 {['참고','보통','높음'][t.importance-1]}</p></div>
+ <div><GatherTitle title={t.title} as="h1"/><p className="muted mt-1">{t.en} · 면접 중요도 {['참고','보통','높음'][t.importance-1]}</p></div>
  <div className="filters lesson-tabs">{['개념','퀴즈','면접 연습','학습 도우미'].map(label=><button key={label} className={'btn '+(view===label?'':'secondary')} aria-pressed={view===label} onClick={()=>change(label)}>{label}</button>)}</div>
  {view==='개념'?<div className="lesson">
  <Contents/>
@@ -142,7 +143,7 @@ function Lesson({t}:{t:Topic}){
  </section>
  <div className="panel pad stack"><h3>함께 읽을 개념</h3>{related.map(a=><a key={a.id} className="between" href={'#/topic/'+a.id}>{a.title}{t.prereqs.includes(a.id)?<small>선수</small>:<ChevronRight size={15}/>}</a>)}<a className="more" href={'#/map/'+t.category}>전체 관계 보기<ArrowRight/></a></div>
  </aside>
- </div>:view==='학습 도우미'?<Tutor key={id} topic={t}/>:view==='퀴즈'?<section className="panel pad stack"><h2>{t.quiz}</h2><a className="btn justify-self-start" href={'#/quiz/'+id}>문제 풀기 <ArrowRight size={17}/></a></section>:<section className="panel pad stack"><h2>{t.question}</h2><details><summary>모범 답변 보기</summary><p className="mt-3">{t.answer}</p></details><p>꼬리 질문 · {t.follow}</p><a className="btn justify-self-start" href={'#/interview/'+id}>면접 시작하기</a></section>}
+ </div>:view==='학습 도우미'?<Tutor key={id} topic={t}/>:view==='퀴즈'?<section key="quiz" className="panel pad stack"><h2>{t.quiz}</h2><a className="btn justify-self-start" href={'#/quiz/'+id}>문제 풀기 <ArrowRight size={17}/></a></section>:<section key="interview" className="panel pad stack"><h2>{t.question}</h2><details><summary>모범 답변 보기</summary><p className="mt-3">{t.answer}</p></details><p>꼬리 질문 · {t.follow}</p><a className="btn justify-self-start" href={'#/interview/'+id}>면접 시작하기</a></section>}
  </div>
 }
 function Lab({id}:{id?:string}){
