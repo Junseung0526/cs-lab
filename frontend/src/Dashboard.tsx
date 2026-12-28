@@ -1,14 +1,28 @@
 import Desk from './Desk'
 import SubjectArt from './SubjectArt'
 import {simulations} from './simulations'
-import {ArrowRight,CalendarDays,ChevronRight,BookOpen,Clock3,Target,Check,Layers,Play,Mic, ListChecks,Boxes, CircleCheck} from 'lucide-react'
+import {TrendingUp,ArrowRight,CalendarDays,ChevronRight,BookOpen,Clock3,Target,Check,Layers,Play,Mic, ListChecks,Boxes, CircleCheck} from 'lucide-react'
 import {useState} from 'react'
-import {useLab,day,counts} from './store'
+import {useLab,useReleases,day,counts} from './store'
 import {groups,levels,latest,lookup,recommended,group} from './catalog'
 import {topics} from './content'
+import {projects} from './releases'
 
 export function Progress({value,max}:{value:number,max:number}){
  return <div className="progress" role="progressbar" aria-label="학습 진척도" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max||1}><div style={{width:(value/(max||1)*100)+'%'}}/></div>
+}
+function TrendPreview(){
+ const {all,unread,feed}=useReleases()
+ const latest=unread[0]?.release
+ const project=projects.find(p=>p.repo===latest?.repo)
+ return <a className="panel row mt-3 px-3 py-3 text-sm hover:border-[var(--accent)]" href="#/trends">
+   <TrendingUp size={17} className="text-[var(--accent)]"/>
+   <strong className="shrink-0">기술 트렌드</strong>
+   <span className="min-w-0 truncate muted">{latest?project?.name+' '+latest.tag_name:
+     feed===undefined?'확인 중…':all.length?'모두 읽었습니다':'주요 발표 해설'}</span>
+   {!!unread.length&&<span className="ml-auto shrink-0 text-xs font-semibold text-[var(--accent)]">안 읽음 {unread.length}</span>}
+   <ChevronRight size={16} className={unread.length?'':'ml-auto'}/>
+ </a>
 }
 function Week(){
  const {data}=useLab()
@@ -62,6 +76,7 @@ export default function Dashboard({streak}:{streak:number}){
  </div>
  <Desk/>
  </section>
+ <TrendPreview/>
  <div className="dashboard">
  <section><div className="between sectiontitle"><h2>분야별 학습</h2><a className="more" href="#/map">로드맵 보기 <ChevronRight/></a></div>
  <div className="subjects">{groups.map(({id,title})=>{
