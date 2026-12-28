@@ -1,3 +1,4 @@
+import SceneView from './SceneView'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SquareTerminal } from 'lucide-react'
 import { labs, cpuExample, cpuFrames, sortExample, sortFrames, parseJobs, parseSort, type Row } from './simulations'
@@ -234,7 +235,12 @@ function Player({ id, startStep, practiceOnly }: { id: keyof typeof labs; startS
           </div>
         </div>}
       </div>}
-      {id==='stack'?<StackScene queue={mode===1} step={step}/>:<Diagram rows={rows} tree={id === 'graph'} />}
+      {id==='stack'?<StackScene queue={mode===1} step={step}/>:(
+        <SceneView id={id} mode={mode} step={step} frames={frames}
+          seek={to=>{setPlaying(false);setStep(to)}}>
+          <Diagram rows={rows} tree={id === 'graph'} />
+        </SceneView>
+      )}
       <div className="sim-caption" aria-live="polite">
         <b>{step + 1} / {frames.length}</b><span>{caption}</span>
       </div>
