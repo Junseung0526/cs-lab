@@ -110,7 +110,7 @@ function Session({topic,mistake,turn}:{topic:Topic,mistake?:Data['attempts'][num
         </li>)}
       </ol>
     </header>
-    <div ref={body} tabIndex={-1} className="stack">{finished?<section className="panel pad stack">
+    <div key={finished?'finished':stage} ref={body} tabIndex={-1} className="stack">{finished?<section className="panel pad stack">
       <h2 className="row"><CheckCircle2 size={22}/>복습을 완료했어요</h2>
       <p>{resolved?'오답을 해결했어요. 복습 카드에 다음 복습이 예약됐어요.':'이번 답변을 기록했어요. 10분 뒤 복습 카드에서 다시 확인할 수 있어요.'}</p>
       <div className="row flex-wrap"><a className="btn" href="#/wrong">오답 노트</a><a className="btn secondary" href="#/stats">학습 통계</a></div>
