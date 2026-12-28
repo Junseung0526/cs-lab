@@ -54,6 +54,7 @@
   background: radial-gradient(var(--line) .9px, transparent 1px) 0 0 / 14px 14px, var(--soft);
   border-radius: 12px;
   min-height: 178px;
+  grid-template-columns: minmax(0,1fr);
   display: grid;
   align-content: center;
   gap: 12px;
@@ -137,4 +138,23 @@
 .cs-sim{border-radius:12px}
 .cs-sim .sim-stack{padding-inline:5px}
 .cs-sim .sim-header{gap:8px}
+}
+
+.cs-sim .sim-inputs { display:grid; gap:10px; margin-top:16px; border-top:1px solid var(--line); padding-top:14px }
+.sim-inputs small { margin-left:6px }
+.sim-inputs .field { width:100%; min-height:40px; padding:6px 10px; font-size:16px; font-variant-numeric:tabular-nums }
+.sim-inputs label input { margin-top:6px }
+.sim-inputs .row { flex-wrap:wrap }
+.sim-inputs [role=alert] { font-weight:600; color:var(--ink); border-left:3px solid #cd5833; padding-left:8px }
+.sim-jobs { display:grid; gap:6px 10px; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr); align-items:center; text-align:center; font-size:13px }
+.sim-jobs > div { display:contents }
+.sim-jobs input { text-align:center }
+.cs-sim .sim-guide { color:var(--muted); font-size:13px }
+.cs-sim .sort-bars { margin-inline:auto }
+.sort-bars rect { fill:var(--paper); stroke:var(--muted) }
+.sort-bars [data-active=true] rect { stroke:var(--accent); fill:var(--accent) }
+.cs-sim .sort-bars [data-active=true] text { fill:var(--accent); font-weight:800 }
+@media (prefers-reduced-motion:no-preference) {
+  .sort-bars g { transition:transform .42s cubic-bezier(.23,.75,.35,1) }
+  .sort-bars rect { transition:fill .2s, y .3s, height .3s }
 }
