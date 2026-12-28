@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
+import { CircleCheck, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react'
 import { distribute, limits } from './capacity'
 import './DataCenter.css'
 
@@ -9,7 +9,7 @@ const tone = (rack: RackState) => !rack.online || rack.errors ? '#ff886f' : rack
 const slots = [[360, 177], [213, 236], [507, 236], [78, 295], [642, 295]]
 const blades = [0, 1, 2, 3, 4, 5]
 
-function Rack({ rack, index, toggle }: { rack: RackState; index: number; toggle: () => void }) {
+function Rack({ rack, index, toggle, changed }: { rack: RackState; index: number; toggle: () => void; changed: boolean }) {
   const [x, y] = slots[index]
   const { online, usage, errors } = rack
   return <g transform={`translate(${x} ${y})`} className="dc-node" role="button" tabIndex={0}
@@ -22,7 +22,7 @@ function Rack({ rack, index, toggle }: { rack: RackState; index: number; toggle:
     }}>
     <path d="M-64 -6 0 -34 64 -6 0 22Z" fill={tone(rack)} opacity=".28"/>
     <g className="dc-hoist">
-      <g className="dc-arrive" key={!online ? "offline" : errors ? "overload" : "online"} stroke="#112835" strokeWidth="2" strokeLinejoin="round">
+      <g className={changed && !online ? "dc-shock" : undefined} stroke="#112835" strokeWidth="2" strokeLinejoin="round">
         <path d="M-55 -19v-119l43 -19 67 27v119L11 8Z" fill={online ? '#416474' : '#493c41'}/>
         <path d="M-55 -138l43 -19 67 27-44 19Z" fill={online ? '#c7e2dd' : '#ab9291'}/>
         <path d="M-52 -138l63 26 41-18" fill="none" stroke="#f5f7d8" strokeWidth="3"/>
@@ -48,8 +48,13 @@ function Rack({ rack, index, toggle }: { rack: RackState; index: number; toggle:
           <rect x="10" y="103" width="46" height="6" fill={tone(rack)} stroke="none"/>
         </g>
         {(!online || !!errors) && <g transform="translate(-22 -65)">
+          {changed && !online && <circle className="dc-alarm" r="21" fill="none" stroke="#ff795c" strokeWidth="5"/>}
           <circle r="20" fill="#b34031" stroke="#ffe5ce"/>
           <path d={online ? 'M0 -11V2m0 5v4' : 'M-8 -8 8 8M-8 8 8 -8'} strokeWidth="5" stroke="#fff"/>
+        </g>}
+        {changed && online && <g className="dc-scan" fill="none" strokeLinejoin="round">
+          <path d="M-55 -19 11 8 55 -11" stroke="#6affbc" strokeWidth="12" opacity=".42"/>
+          <path d="M-55 -19 11 8 55 -11" stroke="#eaffec" strokeWidth="4"/>
         </g>}
       </g>
     </g>
@@ -58,7 +63,7 @@ function Rack({ rack, index, toggle }: { rack: RackState; index: number; toggle:
   </g>
 }
 
-function Floor({ racks, toggle, add }: { racks: RackState[]; toggle: (i: number) => void; add: () => void }) {
+function Floor({ racks, toggle, add, changed }: { racks: RackState[]; changed: number; toggle: (i: number) => void; add: () => void }) {
   return <svg className="dc-floor" viewBox="0 0 720 395" role="group" aria-label="서버를 누르면 장애 발생 또는 복구">
     <defs>
       <pattern id="dc-grid" width="96" height="40" patternUnits="userSpaceOnUse">
@@ -89,7 +94,7 @@ function Floor({ racks, toggle, add }: { racks: RackState[]; toggle: (i: number)
         </g> : <path d="M-35 -10 9 7M-9 -21 35 -4" stroke="#7ea1ac" strokeWidth="4"/>}
       </g>
     })}
-    {racks.map((rack, i) => <Rack key={i} index={i} rack={rack} toggle={() => toggle(i)}/>)}
+    {racks.map((rack, i) => <Rack key={i} index={i} changed={changed === i} rack={rack} toggle={() => toggle(i)}/>)}
     <g transform="translate(360 310)" stroke="#0d202e" strokeWidth="3" strokeLinejoin="round">
       <path d="M0 85V12" stroke="#7b9dac" strokeWidth="9"/>
       {racks.some(r => r.served) && <path d="M0 85V12" className="dc-stream" stroke="#ecffdb" strokeWidth="5"
@@ -108,6 +113,7 @@ const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefe
 
 export default function DataCenter() {
   const [online, setOnline] = useState(starter)
+  const [changed, setChanged] = useState(-1)
   const [traffic, setTraffic] = useState(1200)
   const [least, setLeast] = useState(false)
   const [paused, setPaused] = useState(reduced)
@@ -125,14 +131,19 @@ export default function DataCenter() {
   }, [paused])
   const chart = (key: keyof Point) => {
     const points = [...history, current]
-    const y = (n: number) => 90 - n / 30
-    return <g stroke={key === 'total' ? 'var(--accent)' : 'var(--dc-alert)'} fill="none">
-      <polyline points={points.map((point, i) => `${300 - (points.length-i-1)*10},${y(point[key])}`).join(' ')} strokeWidth="2.5"/>
+    const y = (n: number) => 90 - n / 31.25
+    const x = (i: number) => 300 - (points.length - i - 1) * 9
+    const line = points.map((point, i) => `${x(i)},${y(point[key])}`).join(' ')
+    const color = key === 'total' ? 'var(--accent)' : 'var(--dc-alert)'
+    return <g stroke={color} fill="none">
+      <polygon points={`${x(0)},90 ${line} 300,90`} fill={color} stroke="none" opacity=".09"/>
+      <polyline points={line} strokeLinejoin="round" strokeDasharray={key === 'errors' ? '5 3' : undefined} strokeWidth="2.5"/>
       {!paused && <circle className="dc-tick" cx="300" cy={y(current[key])} r="3" strokeWidth="1.5"/>}
       <circle cx="300" cy={y(current[key])} r="3" strokeWidth="3"/>
     </g>
   }
   function reset() {
+    setChanged(-1)
     setOnline(starter)
     setTraffic(1200)
     setLeast(false)
@@ -140,9 +151,11 @@ export default function DataCenter() {
     setHistory([])
   }
   function add() {
+    setChanged(paused ? -1 : online.length)
     setOnline([...online, true])
   }
   function toggle(index: number) {
+    setChanged(paused ? -1 : index)
     setOnline(online.map((value, i) => i === index ? !value : value))
   }
   return <section className="dc stack" data-paused={paused}>
@@ -151,11 +164,11 @@ export default function DataCenter() {
         <div className="between">
           <strong>가동 {online.filter(Boolean).length} / {online.length}대</strong>
           <div className="row">
-            <button onClick={() => setPaused(!paused)}>{paused ? <Play/> : <Pause/>}{paused ? '재생' : '일시정지'}</button>
+            <button onClick={() => { setChanged(-1); setPaused(!paused) }}>{paused ? <Play/> : <Pause/>}{paused ? '재생' : '일시정지'}</button>
             <button onClick={reset}><RotateCcw/>초기화</button>
           </div>
         </div>
-        <Floor racks={racks} toggle={toggle} add={add}/>
+        <Floor changed={changed} racks={racks} toggle={toggle} add={add}/>
         <p>랙을 눌러 장애를 일으키거나 복구하세요.</p>
       </div>
       <div className="dc-control panel">
@@ -174,13 +187,17 @@ export default function DataCenter() {
           <b>처리 {total.toLocaleString()}건/초</b><b>오류 {errors.toLocaleString()}건/초</b>
         </div>
         <svg viewBox="0 0 310 100" role="img" aria-label="최근 30개 표본의 초당 처리량과 오류 수">
-          <path stroke="var(--line)" strokeDasharray="4 3" d="M10 7H300M10 48H300M10 90H300"/>
+          {[2500, 1250, 0].map((value, i) => <g key={value} transform={`translate(0 ${10+i*40})`}>
+            <path stroke="var(--line)" strokeDasharray="4 3" d="M39 0H300"/>
+            <text textAnchor="end" x="33" y="4" fontSize="13" fill="var(--muted)">{value}</text>
+          </g>)}
           {chart('total')}{chart('errors')}
         </svg>
         <small>최근 30초 · {paused ? '기록 일시정지' : '1초 간격'} · 모의 데이터</small>
       </div>
     </div>
-    <div className="dc-task" role="status">
+    <div className="dc-task" data-success={success} role="status">
+      {success && <CircleCheck aria-hidden="true" size={20}/>}
       <b>{success ? '미션 성공' : '미션'}</b> {success ? '장애가 나도 요청을 모두 처리했어요.' : '한 대 이상 장애가 난 상태에서 초당 1,500건 이상을 오류 없이 처리하세요.'}
     </div>
     <div className="dc-racks">
