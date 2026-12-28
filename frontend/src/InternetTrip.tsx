@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, LockKeyhole, Pause, Play, RotateCcw } from 'lucide-react'
 import { itinerary, stops, tripHost, type Route } from './trip'
 import './InternetTrip.css'
@@ -14,7 +14,7 @@ const directions = {
   up:'브라우저 → 웹 서버',down:'웹 서버 → 브라우저',lost:'브라우저 → 유실',
   read:'웹 서버 → DB',result:'DB → 웹 서버',
 }
-function MapArt({route,stop}:{route:Route,stop:typeof stops[number]}) {
+const MapArt=memo(function MapArt({route,stop}:{route:Route,stop:typeof stops[number]}) {
   const secure=stop==='TLS'&&route==='down'
   const rendered=stop==='렌더링'
   return <svg viewBox="0 0 680 217" className="trip-map" aria-hidden="true">
@@ -38,7 +38,7 @@ function MapArt({route,stop}:{route:Route,stop:typeof stops[number]}) {
     <path d="M302 -10 405 41 492 41 548 69 548 143 710 224" stroke="#f6edc2" strokeWidth="40" fill="none"/>
     <path className="trip-water" d="M302 -10 405 41 492 41 548 69 548 143 710 224" stroke="#78bdd1" strokeWidth="31" fill="none"/>
     <path d="M302 -10 405 41 492 41 548 69 548 143 710 224" stroke="#d6fbfa" strokeWidth="3" strokeDasharray="11 29 6 42" className="trip-ripple" fill="none"/>
-    {[[23,58],[44,48],[138,60],[298,41],[326,55],[364,99],[637,177],[666,165],[285,144],[196,209],[215,214],[510,188],[496,200],[651,54]].map(([x,y])=><use key={x} href="#trip-pine" x={x} y={y}/>)}
+    {[[23,58],[44,48],[138,60],[298,41],[326,55],[364,99],[637,177],[666,165],[271,104],[196,209],[215,214],[510,188],[496,200],[651,54]].map(([x,y])=><use key={x} href="#trip-pine" x={x} y={y}/>)}
     {(['query','up','read'] as const).map(key=><g key={key} fill="none" strokeLinejoin="round">
       <path d={paths[key]} stroke="#628a74" strokeWidth="13"/>
       <path d={paths[key]} stroke="#f1f5d1" strokeWidth="8"/>
@@ -69,8 +69,9 @@ function MapArt({route,stop}:{route:Route,stop:typeof stops[number]}) {
       {[73,55,37].map(y=><g key={y} transform={`translate(602 ${y})`}><path d="M-27 0V17C-27 31 27 31 27 17V0" fill="#db805f"/><path stroke="#ffd9a6" d="M-18 10V20M-12 12V22"/></g>)}
       <ellipse cx="602" cy="37" rx="27" ry="10" fill="#ffbf8a"/>
     </g>
-    <g fill="#143d31" fontSize="19" textAnchor="middle" fontWeight="750" stroke="#c7e5c7" strokeWidth="5" paintOrder="stroke">
-      <text x="82" y="201">브라우저</text><text x="240" y="143">DNS</text><text x="420" y="201">웹 서버</text><text x="602" y="145">DB</text>
+    <g fill="#143d31" fontSize="19" textAnchor="middle" fontWeight="750" stroke="none">
+      <text x="82" y="201">브라우저</text><text x="240" y="143">DNS</text>
+      <text x="420" y="201">웹 서버</text><text x="602" y="145">DB</text>
     </g>
     {(secure||stop==='요청'||stop==='응답')&&<g transform="translate(300 133)" stroke="#173c35" strokeWidth="3">
       <path className={secure?'trip-shackle':''} fill="none" d="M-8 1v-7a8 8 0 0 1 16 0v7"/>
@@ -85,7 +86,7 @@ function MapArt({route,stop}:{route:Route,stop:typeof stops[number]}) {
     </g>
     {route==='lost'&&<g transform="translate(253 171)"><g className="trip-burst" strokeWidth="5"><circle r="16" fill="#b92e1e" stroke="#fff4d3"/><path d="M-7-7L7 7M-7 7L7-7" stroke="white"/></g></g>}
   </svg>
-}
+})
 
 export default function InternetTrip() {
   const [address,setAddress] = useState('https://example.org')
@@ -93,55 +94,51 @@ export default function InternetTrip() {
   const [cached,setCached] = useState(false)
   const [lost,setLost] = useState(false)
   const [rtt,setRtt] = useState(60)
-  const [index,setIndex] = useState(0)
-  const [playing,setPlaying] = useState(false)
-  const [started,setStarted] = useState(false)
-  const [finished,setFinished] = useState(false)
-  const [inspecting,setInspecting] = useState(false)
-  const clock = useRef({remaining:2100, deadline:0})
-  const frames = itinerary(rtt,cached,lost)
+  const [running,setPlaying] = useState(false)
+  const [position,setPosition] = useState(0)
+  const frames = useMemo(()=>itinerary(rtt,cached,lost),[rtt,cached,lost])
+  const host = useMemo(()=>tripHost(address),[address])
+  // 한 구간을 100칸으로 나눠 영상과 탐색 막대가 같은 시계를 사용한다.
+  const end = frames.length*100
+  const index = Math.max(0,Math.ceil(position/100)-1)
+  const progress = position-index*100
   const frame = frames[index]
   const total = frames[frames.length-1].elapsed
+  const elapsed = frame.elapsed-Math.round(frame.ms*(1-progress/100))
+  const finished = position>=end
+  const playing=running&&!finished
 
   useEffect(()=>{
     if(!playing) return
-    clock.current.deadline = performance.now()+clock.current.remaining
-    const timer = window.setTimeout(()=>{
-      clock.current.remaining=2100
-      if(index===frames.length-1){
-        setFinished(true)
-        setPlaying(false)
-      } else setIndex(index+1)
-    }, clock.current.remaining)
-    return ()=>clearTimeout(timer)
-  },[index,playing,frames.length])
+    let last=performance.now()
+    let request=requestAnimationFrame(move)
+    function move(now:number){
+      const delta=Math.min(now-last,100)
+      last=now
+      setPosition(value=>Math.min(end,value+Math.max(0,delta)/21))
+      request=requestAnimationFrame(move)
+    }
+    return ()=>cancelAnimationFrame(request)
+  },[playing,end])
 
-  function seek(i=0, active=false){
-    clock.current.remaining=2100
-    setInspecting(active)
+  function scrub(value:number){
     setPlaying(false)
-    setFinished(false)
-    setStarted(active)
-    setIndex(i)
+    setPosition(value)
+  }
+  function seek(i=0, active=false){
+    scrub(active?(i+1)*100:0)
   }
   function play(){
-    if(playing){
-      clock.current.remaining=Math.max(0,clock.current.deadline-performance.now())
-      setPlaying(false)
-      return
-    }
-    const host=tripHost(address)
+    if(playing){setPlaying(false);return}
     if(!host){setError(true);return}
     setAddress('https://'+host)
-    if(finished)seek()
-    setInspecting(false)
-    setStarted(true)
+    if(finished)setPosition(0)
     setPlaying(true)
   }
   return <section className="internet-trip panel">
     <div className="trip-toolbar">
       <label className="field"><LockKeyhole size={17}/><input type="text" aria-label="HTTPS 주소" aria-invalid={error} autoComplete="off" spellCheck={false} inputMode="url" maxLength={2048} value={address} onChange={e=>{setAddress(e.target.value);setError(false);seek()}} onKeyDown={e=>{if(e.key==='Enter')play()}}/></label>
-      <button className="btn" onClick={play}>{playing?<Pause size={16}/>:<Play size={16}/>}{playing?'일시정지':finished?'다시 여행':started?'계속 재생':'여행 시작'}</button>
+      <button className="btn" onClick={play}>{playing?<Pause size={16}/>:<Play size={16}/>}{playing?'일시정지':finished?'다시 여행':position>0?'계속 재생':'여행 시작'}</button>
     </div>
     {error && <p role="alert">사용자 정보 없이 도메인이 있는 HTTPS 주소를 입력하세요. 예시 https://example.org</p>}
     <div className="trip-options">
@@ -149,9 +146,15 @@ export default function InternetTrip() {
       <label><input type="checkbox" checked={lost} onChange={e=>{setLost(e.target.checked);seek()}}/>첫 SYN 유실</label>
       <label>왕복 지연<input aria-label="왕복 지연" type="range" min="10" max="300" step="10" value={rtt} onChange={e=>{setRtt(Number(e.target.value));seek()}}/><b>{rtt} ms</b></label>
     </div>
-    <div className="trip-route"><b>{directions[frame.route]}</b><span>{tripHost(address)}</span></div>
-    <div className={inspecting?'trip-inspect':playing?'trip-running':'trip-paused'}>
-      <MapArt key={String(inspecting)+String(started)+index} route={frame.route} stop={frame.stop}/>
+    <div className="trip-route"><b>{directions[frame.route]}</b><span>{host}</span></div>
+    <div className={playing?'trip-running':'trip-paused'} style={{'--trip-time':-progress*21+'ms'} as CSSProperties}>
+      <MapArt route={frame.route} stop={frame.stop}/>
+    </div>
+    <div className="trip-seek">
+      <input aria-label="패킷 이동 위치" aria-valuetext={`${frame.stop} · ${frame.title} · ${elapsed} ms`} type="range"
+        min="0" max={end} value={Math.round(position)} onChange={e=>scrub(e.target.valueAsNumber)}
+        style={{'--trip-progress':position/end*100+'%','--trip-width':100/frames.length+'%'} as CSSProperties}/>
+      <span>끌어서 이동</span>
     </div>
     <div className="trip-stops">{stops.map(stop=><button key={stop} aria-current={frame.stop===stop?'step':undefined} onClick={()=>seek(frames.findIndex(f=>f.stop===stop),true)}>{stop}</button>)}</div>
     <div className="trip-info">
@@ -160,7 +163,7 @@ export default function InternetTrip() {
         <button className="btn secondary" aria-label="이전 단계" disabled={!index} onClick={()=>seek(index-1,true)}><ChevronLeft size={18}/></button>
         <b>{index+1} / {frames.length}</b>
         <button className="btn secondary" aria-label="다음 단계" disabled={index===frames.length-1} onClick={()=>seek(index+1,true)}><ChevronRight size={18}/></button>
-        <span>누적 <b>{started?frame.elapsed:0} ms</b> / 총 {total} ms</span>
+        <span>누적 <b>{elapsed} ms</b> / 총 {total} ms</span>
       </div>
       <div aria-live="polite"><h2>{frame.title} <small>+{frame.ms} ms</small></h2><p>{frame.detail}</p></div>
       <a className="more" href={'#/topic/'+frame.topic}>{frame.topic==='index'?'인덱스':frame.topic.toUpperCase()} 개념 보기 <ArrowRight/></a>
