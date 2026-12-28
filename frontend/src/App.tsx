@@ -1,4 +1,7 @@
-import {lazy, Suspense, useEffect,useRef,useState} from 'react'
+import GatherTitle from './GatherTitle'
+import {flushSync} from 'react-dom'
+import './Motion.css'
+import {lazy,useLayoutEffect, Suspense, useEffect,useRef,useState} from 'react'
 import {Server,Armchair,Globe,LayoutDashboard,Map,Clock3,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,UserRound,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
 import Fuse from 'fuse.js'
 import {Button} from './components/ui/button'
@@ -72,7 +75,7 @@ export default function App(){
  return ()=>{removeEventListener('hashchange',change);removeEventListener('keydown',key)}
  },[])
  useEffect(()=>{document.title=name+' · CS Lab'},[name])
- useEffect(()=>{document.documentElement.classList.toggle('dark',dark);remember('theme',dark?'dark':'light')},[dark])
+ useLayoutEffect(()=>{document.documentElement.classList.toggle('dark',dark);remember('theme',dark?'dark':'light')},[dark])
  const days=new Set([...data.sessions,...data.attempts,...data.interviews,...Object.values(data.completed).map(at=>({at}))].map(s=>day(s.at)))
  const [now]=useState(Date.now)
  const date=new Date(now)
@@ -80,6 +83,16 @@ export default function App(){
  let streak=0
  while(days.has(day(+date))){streak++;date.setDate(date.getDate()-1)}
  const selected=page==='topic'?'library':page==='review'?'wrong':page==='rehearse'?'interview':page
+ function switchTheme(button:HTMLButtonElement){
+   const toggleTheme=()=>theme(value=>!value)
+   if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){
+     toggleTheme()
+     return
+   }
+   const box=button.getBoundingClientRect()
+   document.documentElement.style.setProperty('--theme-origin',`${box.left+box.width/2}px ${box.top+box.height/2}px`)
+   document.startViewTransition(()=>flushSync(toggleTheme))
+ }
  const Theme=dark?Sun:Moon
  return <div className={`shell ${open?'open':''} ${mini?'mini':''}`}>
  {open&&<button className="scrim" onClick={()=>toggle(false)} aria-label="메뉴 닫기"/>}
@@ -94,13 +107,13 @@ export default function App(){
  <Button variant="ghost" size="icon" className="hamburger" aria-label="메뉴 열기" onClick={()=>toggle(true)}><Menu size={21}/></Button>
  <button className="search" aria-label="통합 검색" onClick={()=>searching(true)}><Search size={18}/><span>개념, 용어, 메뉴 검색</span><kbd>{/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
  <a href="#/stats" className="streak" title="연속 학습 일수"><Flame size={19} fill="#ff933b" color="#ff842b"/>{streak}일 연속</a>
- <Button size="icon" variant="ghost" aria-label={dark?'라이트 모드':'다크 모드'} onClick={()=>theme(!dark)}><Theme size={21}/></Button>
+ <Button size="icon" variant="ghost" aria-label={dark?'라이트 모드':'다크 모드'} onClick={e=>switchTheme(e.currentTarget)}><Theme size={21}/></Button>
  <a href="#/settings" aria-label="개인 설정" className="avatar"><UserRound size={18}/></a>
  </header>
  {error&&<p role="alert" className="p-4 bg-red-100 text-red-900">{error}</p>}
  {!ready?(!error&&<p className="empty">학습 기록을 불러오는 중…</p>):<main key={hash}>
  {page==='home'?<Dashboard streak={streak}/>:<>
- {page!=='topic'&&page!=='map'&&<div className="between heading"><h1>{name}</h1><a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
+ {page!=='topic'&&page!=='map'&&<div className="between heading"><GatherTitle title={name} as="h1"/><a className="crumb" href="#/home">대시보드 <ChevronRight size={14}/></a></div>}
  <Suspense fallback={<p className="empty">불러오는 중…</p>}>
  {['library','topic','lab','saved'].includes(page)?<Library page={page} id={id}/>:page==='map'?<Roadmap id={id}/>:['quiz','cards','wrong','interview'].includes(page)?<Practice page={page} id={id}/>:page==='review'?<ReviewSession id={id}/>:page==='rehearse'?<InterviewCompare id={id}/>:
  page==='datacenter'?<DataCenter/>:page==='workshop'?<Workshop/>:page==='journey'?<InternetTrip/>:page==='trends'?<Trends/>:<Personal page={page}/>}
