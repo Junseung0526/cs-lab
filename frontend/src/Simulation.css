@@ -74,8 +74,8 @@
 .cs-sim .sim-node :is(rect, circle) { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
 .cs-sim .sim-node.seen circle { fill: var(--sim-tint); stroke: var(--sim-purple); }
 .cs-sim .sim-node[data-active=true] :is(rect, circle) { fill: var(--sim-purple); stroke: var(--sim-purple); }
-.cs-sim .sim-node[data-active=true] text { fill: #fff; }
-.cs-sim button.sim-play { color: #fff; background: var(--sim-purple); border-color: var(--sim-purple); }
+.cs-sim .sim-node[data-active=true] text { fill: var(--paper); }
+.cs-sim button.sim-play { color: var(--paper); background: var(--sim-purple); border-color: var(--sim-purple); }
 .cs-sim .sim-caption { align-items: start; min-height: 46px; }
 .cs-sim .sim-caption b {
   flex: none;
@@ -131,7 +131,7 @@
 .cs-sim .sim-stack text{font-family:inherit;fill:inherit}
 .cs-sim .sim-stack g:first-child{fill:var(--ink)}
 .cs-sim .sim-stack .stack-block text{fill:var(--ink)}
-.cs-sim .sim-stack .stack-block rect[stroke="var(--accent)"][fill="var(--accent)"]+text{fill:white}
+.cs-sim .sim-stack .stack-block rect[stroke="var(--accent)"][fill="var(--accent)"]+text{fill:var(--paper)}
 @media(prefers-reduced-motion:no-preference){.stack-block{transition:transform .42s cubic-bezier(.24,.86,.35,1.06)}}
 @media(max-width:500px){
 .cs-sim{border-radius:12px}
