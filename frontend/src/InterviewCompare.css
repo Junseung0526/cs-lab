@@ -1,0 +1,23 @@
+.rehearse {line-height:1.65}
+.rehearse nav {flex-wrap:wrap}
+.rehearse .stack>.btn {justify-self:start}
+.rehearse textarea {display:block;width:100%;resize:vertical;font-size:16px}
+.rehearse .rc-time {font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;gap:5px}
+.rehearse legend {font-weight:650;padding-bottom:8px}
+.rehearse label {cursor:pointer;display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:10px;padding:10px 0}
+.rehearse label+label {border-top:1px solid var(--line)}
+.rehearse input {accent-color:var(--accent);height:17px;width:17px;align-self:start;margin-top:4px}
+.rc-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rc-pair section {border-radius:10px;border:1px solid var(--line);padding:16px;min-width:0}
+.rc-pair section+section {background:var(--base)}
+.rc-pair p {white-space:pre-wrap;margin-top:12px}
+.rc-pair h3 span {color:var(--accent);font-size:14px}
+.rc-pair ul {margin-top:12px;flex-wrap:wrap;gap:6px}
+.rc-pair li {display:flex;align-items:center;gap:4px;border-radius:5px;font-size:13px;font-weight:600;padding:4px 8px}
+.rehearse details[open] summary {margin-bottom:12px}
+@media(max-width:760px){
+  .rc-pair {grid-template-columns:minmax(0,1fr)}
+  .rehearse nav {gap:6px}
+  .rehearse nav .btn {flex:auto;padding:9px}
+  .rehearse .stack>.btn {justify-self:stretch}
+}
