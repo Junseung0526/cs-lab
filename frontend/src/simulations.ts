@@ -1,5 +1,5 @@
 type Value = string | number
-export type Row = { label: string; cells: Value[]; focus: number[]; style: 'cards' | 'path' | 'bars' }
+export type Row = { label: string; cells: Value[]; focus: number[]; style: 'cards' | 'path' | 'bars' | 'sorting' | 'timeline' }
 type Frame = { caption: string; rows: Row[] }
 
 function row(label: string, cells: Value[], focus: number[] = [], style: Row['style'] = 'cards'): Row {
@@ -24,6 +24,72 @@ function exchange(actors: string[], messages: [number, string, string][]) {
     history.push(message)
     return frame(caption, row('현재 처리', actors, [recipient]), row('통신 기록', history, [history.length - 1]))
   })
+}
+
+export const sortExample = [5, 2, 4, 1, 3]
+export const cpuExample = [4, 2, 1].map(burst => ({arrival: 0, burst}))
+
+export function parseSort(text: string) {
+  const parts = text.trim().split(/\s*,\s*|\s+/)
+  if (parts.length < 2 || parts.length > 8 || !parts.every(value => /^-?\d{1,2}$/.test(value))) return
+  return parts.map(Number)
+}
+
+export function parseJobs(arrivals: string[], bursts: string[]) {
+  if (arrivals.length !== 3 || bursts.length !== 3 ||
+      !arrivals.every(value => /^\d$/.test(value)) || !bursts.every(value => /^[1-9]$/.test(value))) return
+  return arrivals.map((value, i) => ({arrival: Number(value), burst: Number(bursts[i])}))
+}
+
+export function sortFrames(insertion: boolean, values = sortExample) {
+  const data = [...values]
+  const frames = [frame('작은 값부터 왼쪽에 오도록 정렬합니다.', row('데이터', data, [], 'sorting'))]
+  for (let i = 1; i < data.length; i++) {
+    for (let j = insertion ? i : 1; insertion ? j > 0 : j <= data.length - i; insertion ? j-- : j++) {
+      const [a, b] = [data[j - 1], data[j]]
+      if (a > b) [data[j - 1], data[j]] = [b, a]
+      frames.push(frame(a > b ? `${a} > ${b}이므로 두 자리를 바꿉니다.` : `${a} ≤ ${b}이므로 순서를 유지합니다.`,
+        row('비교한 위치', data, [j - 1, j], 'sorting')))
+      if (insertion && a <= b) break
+    }
+  }
+  frames.push(frame('오름차순 정렬을 마쳤습니다.', row('정렬 완료', data, [], 'sorting')))
+  return frames
+}
+
+export function cpuFrames(roundRobin: boolean, jobs = cpuExample) {
+  const names = ['A', 'B', 'C']
+  const left = jobs.map(job => job.burst)
+  const queue: number[] = []
+  const timeline: string[] = []
+  const snapshot = (caption: string) => frame(caption,
+    row('남은 시간', jobs.map(({arrival}, i) => names[i] + ' · ' + (arrival > timeline.length ? '미도착' : left[i])),
+      [names.indexOf(timeline.at(-1) ?? '')]),
+    row('실행 순서 · 한 칸은 1단위', timeline, [timeline.length - 1], 'timeline'))
+  const admit = () => jobs.forEach(({arrival}, i) => {
+    if (arrival === timeline.length) queue.push(i)
+  })
+  admit()
+  const frames = [snapshot('같이 도착하면 A, B, C 순입니다. ' + (roundRobin
+    ? '1단위마다 새로 도착한 작업을 먼저 줄에 넣고 실행하던 작업을 맨 뒤에 둡니다.'
+    : '먼저 시작한 작업을 끝까지 실행합니다.'))]
+  const limit = Math.max(...jobs.map(job => job.arrival)) + left.reduce((sum, n) => sum + n, 0)
+  while (timeline.length < limit && left.some(n => n > 0)) {
+    const current = queue.shift()
+    timeline.push(current === undefined ? '쉼' : names[current])
+    admit()
+    if (current === undefined) {
+      frames.push(snapshot(`시각 ${timeline.length} · 실행할 작업이 없어 1단위 쉬었습니다.`))
+      continue
+    }
+    left[current]--
+    if (left[current]) {
+      if (roundRobin) queue.push(current)
+      else queue.unshift(current)
+    }
+    frames.push(snapshot(`시각 ${timeline.length} · ${names[current]} 1단위 실행 · ${left[current] ? roundRobin ? '할당 시간이 끝나 맨 뒤로 이동합니다.' : '끝날 때까지 CPU를 유지합니다.' : '작업을 마칩니다.'}`))
+  }
+  return frames
 }
 
 export const labs = {
@@ -65,21 +131,7 @@ export const labs = {
     return frames
   }),
 
-  sort: sequence('정렬 과정 비교', ['버블 정렬', '삽입 정렬'], 'https://visualgo.net/en/sorting', insertion => {
-    const data = [5, 2, 4, 1, 3]
-    const frames = [frame('작은 값부터 왼쪽에 오도록 정렬합니다.', row('데이터', data, [], 'bars'))]
-    for (let i = 1; i < data.length; i++) {
-      for (let j = insertion ? i : 1; insertion ? j > 0 : j <= data.length - i; insertion ? j-- : j++) {
-        const [a, b] = [data[j - 1], data[j]]
-        if (a > b) [data[j - 1], data[j]] = [b, a]
-        frames.push(frame(a > b ? `${a} > ${b}이므로 두 자리를 바꿉니다.` : `${a} ≤ ${b}이므로 순서를 유지합니다.`,
-          row('비교한 위치', data, [j - 1, j], 'bars')))
-        if (insertion && a <= b) break
-      }
-    }
-    frames.push(frame('오름차순 정렬을 마쳤습니다.', row('정렬 완료', data, [], 'bars')))
-    return frames
-  }),
+  sort: sequence('정렬 과정 비교', ['버블 정렬', '삽입 정렬'], 'https://visualgo.net/en/sorting', sortFrames),
 
   graph: sequence('그래프 탐색', ['DFS · 깊이 우선', 'BFS · 너비 우선'], 'https://opendatastructures.org/ods-python/12_3_Graph_Traversal.html', bfs => {
     const edges: Record<string, string[]> = { A: ['B', 'C'], B: ['D', 'E'], C: ['F', 'G'] }
@@ -100,26 +152,7 @@ export const labs = {
     return frames
   }),
 
-  cpu: sequence('프로세스 스케줄링', ['선착순 · FCFS', '라운드 로빈'], 'https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf', roundRobin => {
-    const left: Record<string, number> = { A: 4, B: 2, C: 1 }
-    const queue = Object.keys(left)
-    const timeline: string[] = []
-    const snapshot = (caption: string) => frame(caption,
-      row('남은 시간', Object.entries(left).map(([id, time]) => id + ' · ' + time), [Object.keys(left).indexOf(timeline.at(-1) ?? '')]),
-      path('실행 순서', timeline, [timeline.length - 1]))
-    const frames = [snapshot('같은 시각에 도착한 A, B, C를 순서대로 대기시킵니다. 전환 비용은 생략합니다.')]
-    while (queue.length) {
-      const current = queue.shift()!
-      timeline.push(current)
-      left[current]--
-      if (left[current]) {
-        if (roundRobin) queue.push(current)
-        else queue.unshift(current)
-      }
-      frames.push(snapshot(`${current} 1단위 실행 · ${left[current] ? roundRobin ? '할당 시간이 끝나 맨 뒤로 이동합니다.' : '끝날 때까지 CPU를 유지합니다.' : '작업을 마칩니다.'}`))
-    }
-    return frames
-  }),
+  cpu: sequence('프로세스 스케줄링', ['선착순 · FCFS', '라운드 로빈'], 'https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf', cpuFrames),
 
   deadlock: sequence('교착 상태와 예방', ['순환 대기', '획득 순서 통일'], 'https://www.postgresql.org/docs/current/explicit-locking.html', ordered => {
     const states = [
