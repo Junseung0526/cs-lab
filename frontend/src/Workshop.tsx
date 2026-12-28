@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Cat,CloudRain,Check,Eye,Headphones,LampDesk,LibraryBig,Moon,Speaker,Sun,Sunset,Trophy,Gamepad2,Leaf} from 'lucide-react'
 import {useLab} from './store'
 import {recommended} from './catalog'
@@ -8,11 +8,62 @@ import './Workshop.css'
 const periods=[['낮',Sun],['노을',Sunset],['밤',Moon]] as const
 const icons={books:LibraryBig,console:Gamepad2,phones:Headphones,speaker:Speaker,vine:Leaf,cup:Trophy}
 const range=(n:number)=>Array.from({length:n},(_,i)=>i)
+function useRoomParallax(){
+  const ref=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const scene=ref.current!
+    const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame=0
+    let point:PointerEvent|null=null
+    const clamp=(v:number)=>Math.max(-1,Math.min(1,v))
+    function paint(){
+      frame=0
+      if(!point||motion.matches){
+        for(const key of ['--ws-x','--ws-y','--ws-gaze-x','--ws-gaze-y'])scene.style.removeProperty(key)
+        return
+      }
+      const box=scene.getBoundingClientRect()
+      if(!box.width||!box.height)return
+      const x=(point.clientX-box.left)/box.width
+      const y=(point.clientY-box.top)/box.height
+      scene.style.setProperty('--ws-x',clamp(x*2-1).toFixed(3)+'px')
+      scene.style.setProperty('--ws-y',clamp(y*2-1).toFixed(3)+'px')
+      // Keep the pupils inside the face, relative to the cat in the 320 × 150 viewBox.
+      scene.style.setProperty('--ws-gaze-x',(1.5*clamp((320*x-49)/45)).toFixed(2)+'px')
+      scene.style.setProperty('--ws-gaze-y',clamp((150*y-104)/35).toFixed(2)+'px')
+    }
+    function follow(event:PointerEvent){
+      if(motion.matches||!event.isPrimary)return
+      point=event
+      if(!frame)frame=requestAnimationFrame(paint)
+    }
+    function reset(){
+      point=null
+      if(frame)cancelAnimationFrame(frame)
+      paint()
+    }
+    scene.addEventListener('pointerdown',follow,{passive:true})
+    scene.addEventListener('pointermove',follow,{passive:true})
+    scene.addEventListener('pointerleave',reset)
+    scene.addEventListener('pointercancel',reset)
+    motion.addEventListener('change',reset)
+    return ()=>{
+      reset()
+      scene.removeEventListener('pointerdown',follow)
+      scene.removeEventListener('pointermove',follow)
+      scene.removeEventListener('pointerleave',reset)
+      scene.removeEventListener('pointercancel',reset)
+      motion.removeEventListener('change',reset)
+    }
+  },[])
+  return ref
+}
 function WindowView({rain}:{rain:boolean}){
   return <>
     <rect x="10" y="5" width="135" height="96" fill="#211f38"/>
     <rect x="13" y="8" width="129" height="89" fill="url(#ws-sky)"/>
     <g clipPath="url(#ws-frame)">
+      <g className="ws-heavens">
       <g className="ws-orbit">
         <circle cx="99" cy="34" r="15" fill="#fffaae" opacity=".25"/>
         <circle cx="99" cy="34" r="11" fill="#fff9c4"/>
@@ -23,24 +74,25 @@ function WindowView({rain}:{rain:boolean}){
       <g className="ws-clouds" fill="#ffedd7">
         <path d="M-3 30h24v-4h8v-4h12v3h7v4h16v3H-3zM40 47h17v-3h6v-4h12v5h13v4H40zM105 24h10v-3h6v-3h12v3h8v5h-36z"/>
       </g>
-      <path fill="var(--distant)" d="M13 50h10v5h12v-8h11v13h14v-6h9v-5h9v12h13v-3h14v-8h8v-7h16v6h13v48H13z"/>
+      </g>
+      <path className="ws-roofs" fill="var(--distant)" d="M5 50h18v5h12v-8h11v13h14v-6h9v-5h9v12h13v-3h14v-8h8v-7h16v6h21v54H5z"/>
       <g className="ws-skyline">
         {range(10).map(i=><g key={i} transform={'translate('+(6+i*14)+' '+(56+i*29%19)+')'}>
           <path fill={i%2?'var(--near)':'var(--mid)'} d="M0 0h15v46H0zM4-3h8v3H4zM5-8h1v5H5z"/>
           {range(12).map(j=><path key={j} transform={'translate('+(2+j%3*4)+' '+(3+Math.floor(j/3)*6)+')'} fill={(i+j*j)%5<2?'var(--light)':'#242742'} opacity=".76" d="M0 0h2v3H0z"/>)}
         </g>)}
-        <path fill="#24253a" d="M0 86h24v-2h7v-5h4v4h8v5h33v-8h13v-6h14v9h16v-6h28v22H0z"/>
+        <path fill="#24253a" d="M0 86h24v-2h7v-5h4v4h8v5h33v-8h13v-6h14v9h16v-6h31v28H0z"/>
       </g>
       {rain&&<g className="ws-rain">
         <rect width="148" height="100" fill="#1c3455" opacity=".47"/>
         {range(42).map(i=><path key={i} d={`M${18+(i*59)%139} -10l-2 9`} stroke="#cdf2ff" opacity={i%3?.5:.9}
           style={{animationDuration:.56+i%4*.14+'s',animationDelay:-i*.137+'s'}}/>)}
       </g>}
+      <path className="ws-glass" fill="#fff6cf" opacity=".18" d="M13 0h35L-6 105h-35zM62 0h7L15 105H8zM133 0h14L93 105H79z"/>
       <path d="M13 15h129M13 18h129" stroke="#322337" opacity=".54"/>
     </g>
     <path fill="#392739" d="M54 7h4v91h-4zM102 7h4v91h-4zM11 36h132v3H11zM6 97h142v5H6z"/>
     <path fill="#996455" d="M6 96h142v2H6zM54 8h1v88h-1zM102 8h1v88h-1z"/>
-    <path fill="#f6ce96" opacity=".2" d="M13 8h32L13 71zM62 8h10L58 35h-1z"/>
   </>
 }
 function Monitor(){
@@ -58,6 +110,9 @@ function Monitor(){
     </g>)}
     <path className="ws-typing" stroke="#8adab4" strokeWidth="2" d="M153 84h25"/>
     <path className="ws-caret" fill="#fff" d="M153 82h2v4h-2z"/>
+    <g clipPath="url(#ws-display)">
+      <path className="ws-reflection" fill="#c6edff" opacity=".09" d="M169 43h13l-24 51h-13zM185 43h4l-24 51h-4z"/>
+    </g>
     <path fill="#8adab4" d="M206 94h3v1h-3z"/>
     <path fill="#2c2434" d="M132 116h67l5 11h-77z"/>
     <path fill="#977475" d="M132 115h67l5 9h-77z"/>
@@ -79,7 +134,8 @@ function Ginger({pets}:{pets:number}){
         <path fill="#ffb969" d="M-5 3h3v3h3v3h9V6h3V3h3v18h-3v4H-2v-4h-3z"/>
         <path fill="#c86840" d="M2 9h2v4H2zM7 9h2v4H7z"/>
         <path fill="#ffe5ba" d="M-4 21h6v-3h7v3h6v3H-4zM-4 28H6v4H-4zM10 28h8v4h-8z"/>
-        <path className="ws-eyes" fill="#33243c" d="M-1 15h2v3h-2zM10 15h2v3h-2zM4 19h3v2H4z"/>
+        <path className="ws-eyes" fill="#33243c" d="M-1 15h2v3h-2zM10 15h2v3h-2z"/>
+        <path fill="#572c35" d="M4 19h3v2H4z"/>
       </g>
       {!!pets&&<path className="ws-heart" fill="#ff6574" stroke="#fff2ce" d="M1-6v-5h3v-2h3v3h3v-3h4v2h2v5h-3v3h-3v3H7v-3H4v-3z"/>}
     </g>
@@ -109,16 +165,18 @@ function Decorations({items,preview}:{items:Items,preview:boolean}){
   return items.map(i=>(preview||i.earned)&&<g className="ws-arrive" key={i.id}>{art[i.id]}</g>)
 }
 function Room({items,preview,period}:{items:Items,preview:boolean,period:number}){
+  const scene=useRoomParallax()
   const [lit,toggle]=useState(true)
   const [rain,setRain]=useState(false)
   const [pets,pet]=useState(0)
   const lightLabel=lit?'조명 끄기':'조명 켜기'
   return <>
-    <div className="ws-art" data-period={period} data-lit={lit}>
+    <div ref={scene} className="ws-art" data-period={period} data-lit={lit}>
       <svg viewBox="0 0 320 150" shapeRendering="crispEdges" role="img" aria-label="도시가 내려다보이는 창가의 개발자 책상과 치즈 고양이">
         <defs>
           <linearGradient id="ws-sky" x2="0" y2="1"><stop stopColor="var(--sky)"/><stop offset=".78" stopColor="var(--horizon)"/></linearGradient>
           <radialGradient id="ws-shine"><stop stopColor="#ffdd89" stopOpacity=".7"/><stop offset="1" stopColor="#ff9d60" stopOpacity="0"/></radialGradient>
+          <clipPath id="ws-display"><rect x="123" y="46" width="89" height="45"/></clipPath>
           <clipPath id="ws-frame"><rect x="13" y="8" width="129" height="89"/></clipPath>
         </defs>
         <rect width="320" height="150" fill="var(--wall)"/>
