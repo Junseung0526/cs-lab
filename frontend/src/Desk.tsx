@@ -1,4 +1,6 @@
-import {useRef,useState,type CSSProperties} from 'react'
+import GatherTitle from './GatherTitle'
+import Island from './Island'
+import {useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {ArrowDownToLine,ArrowUpFromLine,Box,RotateCcw,X} from 'lucide-react'
 import './Desk.css'
 
@@ -54,28 +56,46 @@ function Blocks(){
 
 export default function Desk(){
  const dialog=useRef<HTMLDialogElement>(null)
+ const opener=useRef<HTMLButtonElement>(null)
  const [open,set]=useState(false)
+ const motion=useRef<Animation|null>(null)
+ useLayoutEffect(()=>{
+   if(!open)return
+   const panel=dialog.current!
+   panel.showModal()
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const from=opener.current!.getBoundingClientRect()
+   const to=panel.getBoundingClientRect()
+   const dx=from.left+from.width/2-to.left-to.width/2
+   const dy=from.top+from.height/2-to.top-to.height/2
+   motion.current=panel.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(.14)`,opacity:0,borderRadius:'72px'},
+    {transform:'none',opacity:1,borderRadius:'16px'}
+   ],{duration:500,easing:'cubic-bezier(.18,.86,.19,1)'})
+   return ()=>{motion.current?.cancel();motion.current=null}
+ },[open])
+ function close(){
+   const animation=motion.current
+   if(!animation||matchMedia('(prefers-reduced-motion: reduce)').matches){
+     dialog.current?.close()
+     return
+   }
+   if(animation.onfinish)return
+   animation.onfinish=()=>dialog.current?.close()
+   animation.playbackRate=-1.9
+   animation.play()
+ }
  return <>
- <button type="button" className="art" aria-label="스택과 큐 3D 실습 열기" aria-haspopup="dialog"
-  onClick={()=>{dialog.current?.showModal();set(true)}}
-  onPointerMove={e=>{
-    if(e.pointerType!=='mouse')return
-    const {left,top,width,height}=e.currentTarget.getBoundingClientRect()
-    const x=(e.clientX-left)/width-.46,y=(e.clientY-top)/height-.35
-    e.currentTarget.style.setProperty('--look','translate('+Math.round(7*x)+'px,'+Math.round(5*y)+'px)')
-    e.currentTarget.style.setProperty('--tilt','rotateY('+x*15+'deg) rotateX('+y*-12+'deg)')
-  }}
-  onPointerLeave={e=>{e.currentTarget.style.removeProperty('--look');e.currentTarget.style.removeProperty('--tilt')}}>
-  <svg className="desk-art" viewBox="0 0 224 116" aria-hidden="true">
-   <image href={import.meta.env.BASE_URL+'stack.svg'} width="224" height="116"/>
-   <g className="desk-gaze"><path fill="#baffae" d="M94 35h4v7h-4zm13 0h4v7h-4z"/></g>
-  </svg>
+ <button ref={opener} type="button" className="art" aria-label="스택과 큐 3D 실습 열기" aria-haspopup="dialog"
+  onClick={()=>set(true)}>
+  <Island/>
   <span><Box size={15}/>스택과 큐 3D</span>
  </button>
  <dialog ref={dialog} aria-label="스택과 큐 3D 실습" className="bench-dialog" onClose={()=>set(false)}
-  onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+  onCancel={e=>{e.preventDefault();close()}}
+  onClick={e=>{if(e.target===e.currentTarget)close()}}>
   <section>
-   <div className="between"><h2>스택과 큐</h2><button aria-label="실습 닫기" onClick={()=>dialog.current?.close()}><X size={21}/></button></div>
+   <div className="between"><GatherTitle title="스택과 큐"/><button aria-label="실습 닫기" onClick={close}><X size={21}/></button></div>
    {open&&<Blocks/>}
   </section>
  </dialog>
