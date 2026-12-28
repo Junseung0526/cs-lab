@@ -15,7 +15,7 @@ function Releases(){
   const [filter,setFilter]=useState('전체')
   const shown=filter==='저장'?saved:filter==='안 읽음'?unread:all
   const count=all.filter(r=>r.release.checkedAt===feed?.attemptedAt).length
-  return <section className="panel pad">
+  return <section className="panel pad releases">
     <div className="between flex-wrap">
       <h2>공식 릴리스</h2><small>매일 07:37 · 19:37 확인 예정 (한국 시각)</small>
     </div>
@@ -39,7 +39,7 @@ function Releases(){
         update({releases:markRelease(data.releases,{...entry,...change})})
       }
       const open=()=>{if(!read) mark({read:true})}
-      return <article key={item.html_url} className="between flex-wrap py-4 border-t border-[var(--line)]">
+      return <article key={filter+item.html_url} className="between flex-wrap py-4 border-t border-[var(--line)]">
         <div className="min-w-0 max-w-full">
           <a className="row flex-wrap hover:underline" href={item.html_url} target="_blank" rel="noreferrer"
              onClick={open} onAuxClick={e=>{if(e.button===1)open()}}>
