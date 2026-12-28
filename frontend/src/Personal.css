@@ -38,3 +38,7 @@
   .personal .ps-task {gap:6px}
   .personal .ps-task a {font-size:13px;overflow-wrap:anywhere}
 }
+.skill-week{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.skill-week>div{padding:17px;background:var(--base);border-radius:10px}
+.skill-week h3{font-size:16px;margin-bottom:10px}
+.skill-week a{display:block;font-size:14px;color:var(--accent);font-weight:600;padding:6px 0}
