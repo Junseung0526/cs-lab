@@ -83,7 +83,7 @@ function QuizItem({ topic, item, next, onCorrect }: { topic: Topic, item: Exerci
       reviews: {...data.reviews, [id]:schedule(data.reviews[id]?.days ?? 0, correct ? 'good' : 'again', at)},
     })
   }
-  return <section className="panel pr-block">
+  return <section className="panel pr-block pr-item">
     <span className="pr-overline">{item.kind} · {topic.category}</span>
     <h2>{item.question}</h2>
     {item.code && <pre>{item.code}</pre>}
@@ -169,8 +169,14 @@ function Cards({ topic }: { topic?: Topic }) {
   return <section className="panel pr-block">
     <div className="pr-row"><span className="pr-overline">{current.category} · {current.title}</span><span>남은 카드 {cards.length}장</span></div>
     <button className="pr-card" onClick={() => setOpen(!open)} aria-expanded={open}>
-      <strong>{open ? current.answer : current.question}</strong>
-      <span><RefreshCw size={16}/> {open ? '질문 다시 보기' : '클릭해서 정답 보기'}</span>
+      <span className="pr-faces" key={id}>
+        <span className="pr-face" aria-hidden={open}>
+          <strong>{current.question}</strong><span><RefreshCw size={16}/> 클릭해서 정답 보기</span>
+        </span>
+        <span className="pr-face pr-answer" aria-hidden={!open}>
+          <strong>{current.answer}</strong><span><RefreshCw size={16}/> 질문 다시 보기</span>
+        </span>
+      </span>
     </button>
     {open && <div className="pr-row">
       {(['again','good','easy'] as const).map((rating,i) => {
