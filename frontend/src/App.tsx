@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect,useRef,useState} from 'react'
-import {LayoutDashboard,Map,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
+import {LayoutDashboard,Map,BookOpen,Boxes, ListChecks,Layers,NotebookPen,Mic,CalendarDays,Bookmark,TrendingUp,Settings,Sun,Moon,Menu,Search,PanelLeft,Flame,UserRound,X,CornerDownLeft,ChevronRight,ChartNoAxesColumn} from 'lucide-react'
 import Fuse from 'fuse.js'
 import {Button} from './components/ui/button'
 import {topics} from './content'
@@ -78,7 +78,7 @@ export default function App(){
  return <div className={`shell ${open?'open':''} ${mini?'mini':''}`}>
  {open&&<button className="scrim" onClick={()=>toggle(false)} aria-label="메뉴 닫기"/>}
  <aside className="sidebar">
- <a href="#/home" className="brand" onClick={()=>toggle(false)}><img src={import.meta.env.BASE_URL+'lab.svg'} alt="CS Lab" width="34"/><span>CS Lab</span></a>
+ <a href="#/home" className="brand" aria-label="CS Lab" onClick={()=>toggle(false)}><img src={import.meta.env.BASE_URL+'lab.svg'} alt="" width="34"/><span>CS Lab</span></a>
  <nav>{sections.map(s=><div key={s.label}><div className="navlabel">{s.label}</div>{s.items.map(([p,label,Icon])=><a key={p} href={'#/'+p} title={label} onClick={()=>toggle(false)} aria-current={selected===p?'page':undefined}><Icon/>{<span>{label}</span>}{p==='wrong'&&Object.values(data.wrong).some(w=>!w.resolved)&&<b>{Object.values(data.wrong).filter(w=>!w.resolved).length}</b>}</a>)}</div>)}</nav>
  <a href="#/settings" className="config" title="설정" aria-current={selected==='settings'?'page':undefined} onClick={()=>toggle(false)}><Settings/><span>설정</span></a>
  </aside>
@@ -86,10 +86,10 @@ export default function App(){
  <header className="top">
  <Button variant="ghost" size="icon" className="desktop" aria-label="사이드바 전환" onClick={()=>{collapse(!mini);remember('mini',mini?'0':'1')}}><PanelLeft size={19}/></Button>
  <Button variant="ghost" size="icon" className="hamburger" aria-label="메뉴 열기" onClick={()=>toggle(true)}><Menu size={21}/></Button>
- <button className="search" onClick={()=>searching(true)}><Search size={18}/><span>개념, 용어, 메뉴 검색</span><kbd>{/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
+ <button className="search" aria-label="통합 검색" onClick={()=>searching(true)}><Search size={18}/><span>개념, 용어, 메뉴 검색</span><kbd>{/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
  <a href="#/stats" className="streak" title="연속 학습 일수"><Flame size={19} fill="#ff933b" color="#ff842b"/>{streak}일 연속</a>
  <Button size="icon" variant="ghost" aria-label={dark?'라이트 모드':'다크 모드'} onClick={()=>theme(!dark)}><Theme size={21}/></Button>
- <a href="#/settings" aria-label="개인 설정" className="avatar"><svg viewBox="0 0 24 24" width="25" fill="currentColor"><path d="M5 4h2v3H5zm12 0h2v3h-2zM7 7h10v2h3v3h2v6h-3v-3h-2v4h-3v-2h-4v2H7v-4H5v3H2v-6h2V9h3z"/><path fill="white" d="M7 10h3v3H7zm7 0h3v3h-3z"/></svg></a>
+ <a href="#/settings" aria-label="개인 설정" className="avatar"><UserRound size={18}/></a>
  </header>
  {error&&<p role="alert" className="p-4 bg-red-100 text-red-900">{error}</p>}
  {!ready?(!error&&<p className="empty">학습 기록을 불러오는 중…</p>):<main key={hash}>
