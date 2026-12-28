@@ -1,3 +1,4 @@
+import {PageTitle} from './PageMark'
 import { useMemo, useState } from 'react'
 import { Background, Controls, MarkerType, ReactFlow, type Node, type Edge } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
@@ -117,7 +118,7 @@ export default function Roadmap({ id }: { id?: string }) {
 
   return <div className="roadmap stack">
     <div className="between flex-wrap">
-      <h1>학습 로드맵</h1>
+      <PageTitle page="map" title="학습 로드맵"/>
       <a href="#/plan" className="more">맞춤 경로 설정 <ArrowRight /></a>
     </div>
     <div className="rm-groups" role="navigation" aria-label="학습 분야">
