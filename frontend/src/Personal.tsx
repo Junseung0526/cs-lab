@@ -1,7 +1,8 @@
+import {dayNumber,weeklySkills} from './weekly'
 import { useState, type FormEvent } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowUp, ArrowDown, Download, Upload, CheckCircle2, Circle } from 'lucide-react'
-import { groups, levels, pathFor } from './catalog'
+import { groups, levels, pathFor, lookup } from './catalog'
 import { topics } from './content'
 import { day, schema, useLab, restoreBackup } from './store'
 import './Personal.css'
@@ -13,11 +14,6 @@ function addDays(at:number, count:number) {
   d.setDate(d.getDate()+count)
   return d.getTime()
 }
-function dayNumber(at:number) {
-  const d = new Date(at)
-  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()) / 86400000
-}
-
 function durationText(seconds:number) {
   const hours=Math.floor(seconds/3600)
   const minutes=Math.floor(seconds%3600/60)
@@ -29,6 +25,7 @@ function Stats() {
   const [monthly,setMonthly] = useState(false)
   const [now] = useState(() => Date.now())
   const [month,setMonth] = useState(() => day(now).slice(0,7))
+  const {missed,recovered,explained}=weeklySkills(data,now)
   const totals = new Map<string,number>()
   let seconds=0
   for (const s of data.sessions) {
@@ -59,6 +56,24 @@ function Stats() {
     .sort((a,b) => b.count-a.count)
   const first=pathFor(data).find(t=>!data.completed[t.id]) ?? topics[0]
   return <>
+    <section className="panel pad stack">
+      <div className="between"><h2>주간 실력 점검</h2><small>최근 7일 · {dateLabel(addDays(now,-6))} – {dateLabel(now)}</small></div>
+      <div className="skill-week">
+        <div><h3>틀린 개념 · {missed.size}</h3>
+          {!missed.size&&<p>이번 주 오답이 없습니다.</p>}
+          {[...missed].map(id=><a key={id} href={(data.wrong[id]&&!data.wrong[id].resolved?'#/review/':'#/quiz/')+id}>{lookup(id)?.title} ↗</a>)}
+        </div>
+        <div><h3>다른 날 다시 맞힌 개념 · {recovered.size}</h3>
+          {!recovered.size&&<p>마지막 오답 다음 날부터 다시 맞히면 표시됩니다.</p>}
+          {[...recovered].map(id=><a key={id} href={'#/topic/'+id}>{lookup(id)?.title} ↗</a>)}
+        </div>
+        <div><h3>면접에서 설명한 개념</h3>
+          <p>원리, 예시, 한계에 대한 최근 자가 점검</p>
+          {[...explained].map(([id,score])=><a key={id} href={'#/rehearse/'+id}>{lookup(id)?.title}　{score}</a>)}
+          <a href="#/rehearse">면접 답변 비교하기 →</a>
+        </div>
+      </div>
+    </section>
     <div className="ps-summary">
       {[
         ['누적 학습 시간',durationText(seconds)],
@@ -173,6 +188,16 @@ function Goals() {
   </section>
 }
 
+const projects:Record<string,string>={
+  stack:'검색 화면의 작업 기록을 두 스택으로 나눠 실행 취소와 다시 실행을 만들어 보세요.',
+  dns:'개발자 도구의 네트워크 탭에서 첫 요청과 재방문 시 이름 조회 시간을 비교하세요.',
+  http:'fetch 요청이 대기 중이거나 실패했을 때의 화면을 만들고, 404 응답과 네트워크 오류를 구분하세요.',
+  api:'검색창에 연속으로 입력해 보세요. 늦게 도착한 이전 응답이 최신 결과를 덮지 않게 해 보세요.',
+  index:'검색 필터와 정렬 조건을 SQL로 옮기고, 실행 계획에서 인덱스를 쓰는지 확인하세요.',
+  cache:'검색 결과의 캐시가 언제 만료되고 화면이 언제 새로고침돼야 할지 정하세요.',
+  auth:'로그아웃 직후 화면에 남은 데이터를 지우고, 서버가 다음 요청을 거절하는지 확인하세요.',
+  deploy:'브라우저에서 새 버전으로 바뀐 파일을 확인하고 이전 버전으로 되돌리는 절차를 적어 보세요.',
+}
 function Plan() {
   const {data,update} = useLab()
   const {plan} = data
@@ -190,7 +215,8 @@ function Plan() {
     {match:/백엔드|서버|backend/i, category:'Backend'},
     {match:/아키텍|시스템 설계/i, category:'Architecture'},
   ].find(r=>r.match.test(plan.role))?.category
-  const weights = order.map(t=>Math.max(1,t.level-plan.level+2) + Number(t.category===focus))
+  const fullStack=/풀\s*스택|full[ -]?stack/i.test(plan.role)
+  const weights = order.map(t=>Math.max(1,t.level-plan.level+2) + Number(fullStack?Object.hasOwn(projects,t.id):t.category===focus))
   const sum = weights.reduce((a,b)=>a+b,0)
   const days = Array.from({length:total},(_,i) => {
     const date = day(addDays(plan.start,i))
@@ -223,6 +249,8 @@ function Plan() {
     <section className="panel pad stack">
       <div className="between"><h2>{plan.role} · {plan.weeks}주 과정</h2><a href="#/settings">목표 변경 →</a></div>
       <p>{day(plan.start)}부터 {total}일 · 하루 {plan.minutes}분 · 총 {Math.floor(budget/60)}시간 {budget%60}분</p>
+      {fullStack?<p>풀스택 실습 · 검색 화면에서 API, 데이터베이스, 배포까지 이어지는 과제 {Object.keys(projects).length}개가 개념 학습일에 포함돼요.</p>:
+        <button className="btn secondary justify-self-start" onClick={()=>{update({plan:{...plan,role:'풀스택 개발자'}});setMessage('기존 순서와 목표일을 유지하고 풀스택 실습을 반영했어요.')}}>풀스택 개발자로 전환</button>}
       {budget < order.length*10 && <p>주제당 평균 학습 시간이 10분 미만이에요. 긴 단원은 학습 시간을 늘리거나 목표일을 조정할 수 있어요.</p>}
       <p>선수 지식을 먼저 배치하고, 현재 수준보다 어려운 개념과 직무 관련 분야에 시간을 더 배정해요. 화살표로 순서를 바꿀 수 있어요.</p>
       <div className="row">{['일간','주간','월간'].map(v=><button key={v} aria-pressed={v===view} className={v===view?'btn':'btn secondary'} onClick={()=>setView(v)}>{v}</button>)}</div>
@@ -240,7 +268,7 @@ function Plan() {
         return <div className="ps-task" key={d.date+id}>
           {done ? <CheckCircle2 aria-label="완료" color="var(--accent)" size={18}/> : <Circle aria-label="예정" size={18}/>}
           <span>{d.date.slice(5).replace('-','/')}</span>
-          <a href={'#/'+page+'/'+id}>{t.title} · {page==='topic'?'개념':page==='quiz'?'퀴즈':'카드'}</a>
+          <a href={'#/'+page+'/'+id}>{t.title} · {page==='topic'?'개념':page==='quiz'?'퀴즈':'카드'}{page==='topic'&&fullStack&&projects[id]&&<small className="block mt-1">실습 · {projects[id]}</small>}</a>
           {page==='topic' && <div className="row">
             <button aria-label={t.title+' 앞당기기'} disabled={!i} onClick={()=>move(i,-1)}><ArrowUp size={18}/></button>
             <button aria-label={t.title+' 뒤로'} disabled={i===order.length-1} onClick={()=>move(i,1)}><ArrowDown size={18}/></button>
@@ -269,6 +297,7 @@ function parseBackup(input:string) {
   }
   const ids = new Set(topics.map(t=>t.id))
   const references = [
+    ...data.interviews.flatMap(i=>i.comparison?[i.comparison.id]:[]),
     ...plan.order,...data.bookmarks,...data.sessions.map(s=>s.id),...data.attempts.map(a=>a.id),
     ...[data.completed,data.recent,data.notes,data.highlights,data.wrong,data.reviews].flatMap(map=>Object.keys(map))
   ]
