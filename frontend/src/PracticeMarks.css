@@ -1,0 +1,20 @@
+.pm-check{--motion:pm-draw .3s ease-out both}
+.pm-second{--motion:pm-draw .3s .28s ease-out both}
+.pm-flip{transform-origin:21px 16px;--motion:pm-turn .68s ease-in-out both}
+.pm-pencil{--motion:pm-write .58s ease-in-out both}
+.pm-line{--motion:pm-draw .58s ease-in-out both}
+.pm-voice{transform-origin:18px 10px;--motion:pm-sound .72s ease both}
+.pm-echo{--motion:pm-sound .72s .11s ease both}
+.pm-answer{transform-origin:6px 17px;--motion:pm-speak .4s ease-out both}
+.pm-reply{transform-origin:30px 26px;--motion:pm-speak .4s .24s ease-out both}
+.pm-quarter{transform-origin:18px 16px;--motion:pm-tick .7s cubic-bezier(.34,0,.18,1) both}
+@keyframes pm-draw{from{stroke-dashoffset:2.2}to{stroke-dashoffset:0}}
+@keyframes pm-turn{
+ from{transform:scaleX(-1)}
+ 50%{transform:scaleX(.07) scaleY(1.12)}
+ to{transform:scaleX(1)}
+}
+@keyframes pm-write{from{transform:translateX(-9px)}85%{transform:translateY(0)}93%{transform:translateY(-2px)}}
+@keyframes pm-sound{0%,45%,80%{transform:scaleY(.3)}24%,65%{transform:scaleY(1.2)}}
+@keyframes pm-speak{from{transform:scale(.4);opacity:0}74%{transform:scale(1.04)}}
+@keyframes pm-tick{from{transform:rotate(-90deg)}75%{transform:rotate(4deg)}}

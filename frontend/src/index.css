@@ -35,11 +35,9 @@ small{font-size:13px}
 .brand{height:76px;flex:none;padding-left:13px;font-size:25px;letter-spacing:-.055em;font-weight:810}
 .sidebar nav{margin-bottom:22px}
 .sidebar nav a,.config{color:var(--nav);font-size:15px;font-weight:520;gap:13px;height:42px;border-radius:9px;padding:0 14px;margin:3px 0}
-.sidebar nav svg,.config svg{height:19px;width:19px;stroke-width:1.85}
 .sidebar a:hover:not(.brand),.week button:hover{background:var(--soft);color:var(--accent)}
 .sidebar a[aria-current]{background:#184d3b;color:#fffdf1;font-weight:675}
 .sidebar a[aria-current] b{color:inherit}
-.sidebar a[aria-current] svg{stroke-width:2.2}
 .navlabel{font-size:12px;color:var(--muted);font-weight:610;padding:24px 14px 8px}
 nav>div:first-child .navlabel{padding-top:9px}
 .sidebar b{margin-left:auto;font-size:12px;color:var(--accent)}

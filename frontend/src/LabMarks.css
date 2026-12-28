@@ -1,0 +1,25 @@
+.labmark-left{--motion:labmark-join .38s ease-out both;--start:-3px}
+.labmark-right{--motion:labmark-join .38s .07s ease-out both;--start:3px}
+.labmark-cap{--motion:labmark-stack .42s .26s ease-out both}
+@keyframes labmark-join{from{opacity:.3;transform:translateX(var(--start))}}
+@keyframes labmark-stack{from{opacity:0;transform:translateY(-6px)}70%{transform:translateY(1px)}}
+
+.labmark-led4{--motion:labmark-flash .38s ease both}
+.labmark-led17{--motion:labmark-flash .38s .36s ease both}
+.labmark-data{--motion:labmark-transmit .55s .12s ease-in-out both}
+@keyframes labmark-flash{40%{fill:var(--jade)}}
+@keyframes labmark-transmit{from{transform:translateX(-16px)}}
+
+.labmark-command{--motion:labmark-type .32s steps(1) both}
+.labmark-cursor{--motion:labmark-input .85s steps(1) both}
+@keyframes labmark-type{from{opacity:0}to{opacity:1}}
+@keyframes labmark-input{from{transform:translateX(-6px)}38%{transform:none}65%{opacity:0}90%{opacity:1}}
+
+.labmark-packet{--motion:labmark-orbit .84s cubic-bezier(.35,0,.22,1) both}
+@keyframes labmark-orbit{
+  from{transform:translate(-26px,0)}
+  25%{transform:translate(-20px,1.6px)}
+  50%{transform:translate(-13px,2px)}
+  75%{transform:translate(-6px,1.6px)}
+  to{transform:none}
+}

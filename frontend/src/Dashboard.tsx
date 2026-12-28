@@ -1,3 +1,4 @@
+import {PageTitle} from './PageMark'
 import Experiments from './Experiments'
 import Desk from './Desk'
 import GatherTitle from './GatherTitle'
@@ -68,7 +69,7 @@ export default function Dashboard({streak}:{streak:number}){
  const recent=latest(data.recent).map(lookup).filter(t=>!!t).slice(0,4)
  
  return <>
- <div className="between heading"><h1>학습 대시보드</h1><a className="row date" href="#/plan"><CalendarDays size={16}/>{now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})}</a></div>
+ <div className="between heading"><PageTitle page="home" title="학습 대시보드"/><a className="row date" href="#/plan"><CalendarDays size={16}/>{now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})}</a></div>
  <section className="hero" onPointerMove={e=>{
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
    const box=e.currentTarget.getBoundingClientRect()
