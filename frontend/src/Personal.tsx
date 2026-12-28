@@ -1,5 +1,5 @@
 import {dayNumber,weeklySkills} from './weekly'
-import { useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowUp, ArrowDown, Download, Upload, CheckCircle2, Circle } from 'lucide-react'
 import { groups, levels, pathFor, lookup } from './catalog'
@@ -88,7 +88,7 @@ function Stats() {
       <div className="row">
         {monthly && <input className="field" type="month" aria-label="조회 월" min="1970-01" pattern="[0-9]{4}-(0[1-9]|1[0-2])" max={day(now).slice(0,7)} value={month}
           onChange={e=>{if(e.target.value && e.target.validity.valid) setMonth(e.target.value)}}/>}
-        <p>{monthly ? month : '최근 7일'} · 합계 {durationText(periodSeconds)} · 활동일 {points.filter(p=>p.seconds).length}일</p>
+        <p className="ps-period" key={monthly?month:"week"}>{monthly ? month : '최근 7일'} · 합계 {durationText(periodSeconds)} · 활동일 {points.filter(p=>p.seconds).length}일</p>
       </div>
       {periodSeconds ? <div className="ps-chart">
         <ResponsiveContainer width="100%" height={225}>
@@ -97,7 +97,7 @@ function Stats() {
             <YAxis width={46} unit={minutes?'분':'초'} axisLine={false} tickLine={false}/>
             <Tooltip formatter={(_,__,item)=>[durationText(item.payload.seconds),'학습 시간']}
               contentStyle={{background:'var(--paper)',border:'1px solid var(--line)'}} cursor={{fill:'var(--soft)'}}/>
-            <Bar dataKey="time" fill="var(--accent)" radius={[5,5,0,0]} maxBarSize={58}/>
+            <Bar animationDuration={420} animationEasing="ease-out" dataKey="time" fill="var(--accent)" radius={[5,5,0,0]} maxBarSize={58}/>
           </BarChart>
         </ResponsiveContainer>
         <details><summary>일별 학습 시간 표 보기</summary>{chart.map(c=><p key={c.label}>{c.label} · {durationText(c.seconds)}</p>)}</details>
@@ -203,6 +203,27 @@ function Plan() {
   const {plan} = data
   const [view,setView] = useState('주간')
   const [message,setMessage] = useState('')
+  const moving=useRef<{id:string,top:number,step:number}|null>(null)
+  useLayoutEffect(()=>{
+    const change=moving.current
+    if (!change) return
+    moving.current=null
+    const row=document.getElementById('ps-topic-'+change.id)
+    if (!row) return
+    const group=row.closest('details')
+    if (group) group.open=true
+    const arrows=row.querySelectorAll('button')
+    const arrow=arrows[change.step<0?0:1]
+    const focus=arrow.disabled?arrows[change.step<0?1:0]:arrow
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const dy=change.top-row.getBoundingClientRect().top
+      row.animate([
+        {transform:'translateY('+Math.max(-160,Math.min(160,dy))+'px)',background:'var(--soft)'},
+        {transform:'translateY(0)',background:'transparent'}
+      ],{duration:340,easing:'cubic-bezier(.17,.78,.26,1)'})
+    }
+    focus.focus()
+  },[plan.order])
   const order = pathFor(data)
   const total = plan.date ? dayNumber(new Date(plan.date+'T12:00').getTime())-dayNumber(plan.start)+1 : plan.weeks*7
   const [today] = useState(() => day(Date.now()))
@@ -232,14 +253,18 @@ function Plan() {
     for(let j=first+1;j<last;j++) days[j].tasks.push({page:j===last-1?'quiz':'cards',id:t.id})
   })
   function move(i:number, step:number) {
+    const row=document.getElementById('ps-topic-'+order[i].id)!
     const ids=order.map(t=>t.id)
     const target=i+step
     ;[ids[i],ids[target]]=[ids[target],ids[i]]
     const next={...plan,order:ids}
     if(pathFor({...data,plan:next}).some((t,index)=>t.id!==ids[index])){
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        row.animate({transform:['none','translateX(-4px)','translateX(3px)','none']},200)
       setMessage('선수 학습을 먼저 마치도록 순서를 유지했어요.')
       return
     }
+    moving.current={id:order[i].id,step,top:row.getBoundingClientRect().top}
     update({plan:next})
     setMessage('순서를 저장했어요.')
   }
@@ -265,7 +290,7 @@ function Plan() {
         const done=page==='topic' ? data.completed[id] : page==='quiz'
           ? data.attempts.some(a=>a.id===id && a.correct)
           : review && day(review.due-(review.days*86400000 || 600000))>=d.date
-        return <div className="ps-task" key={d.date+id}>
+        return <div className="ps-task" key={d.date+id} id={page==='topic'?'ps-topic-'+id:undefined}>
           {done ? <CheckCircle2 aria-label="완료" color="var(--accent)" size={18}/> : <Circle aria-label="예정" size={18}/>}
           <span>{d.date.slice(5).replace('-','/')}</span>
           <a href={'#/'+page+'/'+id}>{t.title} · {page==='topic'?'개념':page==='quiz'?'퀴즈':'카드'}{page==='topic'&&fullStack&&projects[id]&&<small className="block mt-1">실습 · {projects[id]}</small>}</a>
