@@ -54,7 +54,14 @@
 .trip-route{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--trip-space);font-size:14px;color:#f5f4cd;background:#194940}
 .trip-route b{flex-shrink:0}
 .trip-route span{font:13px ui-monospace,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.trip-inspect .trip-map *{animation:none}
-.trip-inspect .trip-parcel{offset-distance:100%}
 .trip-halo{animation:trip-halo 2100ms ease-out both}
 @keyframes trip-halo{0%,62%{r:19px;opacity:.42}85%{r:34px;opacity:0}100%{r:19px;opacity:.35}}
+.trip-map :is(.trip-parcel,.trip-halo,.trip-burst,.trip-shackle,.trip-scan){animation-play-state:paused;animation-delay:var(--trip-time)}
+.trip-seek{display:flex;align-items:center;gap:14px;padding:0 var(--trip-space);color:#e4f5e6;background:#194940;font-size:12px}
+.trip-seek input{flex:1;min-width:0;appearance:none;height:40px;cursor:grab;touch-action:pan-y;
+ background:repeating-linear-gradient(90deg,#194940 0 2px,transparent 2px var(--trip-width)) center/100% 8px no-repeat,
+ linear-gradient(to right,#ffda56 var(--trip-progress),#78998c var(--trip-progress)) center/100% 6px no-repeat}
+.trip-seek input:active{cursor:grabbing}
+.trip-seek input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#ffda56;border:2px solid #fff9d4;box-shadow:0 0 0 3px #143b3499}
+.trip-seek input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#ffda56;border:2px solid #fff9d4}
+@media(max-width:420px){.trip-toolbar{display:grid;grid-template-columns:minmax(0,1fr)}}
