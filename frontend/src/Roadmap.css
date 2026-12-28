@@ -37,10 +37,11 @@
 .rm-filter input { flex: 1; min-width: 0; color: var(--ink); outline: none; }
 .rm-graph {
   height: clamp(490px, 68vh, 680px);
-  background: var(--base);
+  background: var(--xy-background-color);
   border-top: 1px solid var(--line);
   border-radius: 0 0 16px 16px;
   overflow: hidden;
+  --xy-background-color: #141414;
   --xy-node-color: var(--ink);
   --xy-node-background-color: var(--paper);
   --xy-node-border: 1px solid var(--line);
