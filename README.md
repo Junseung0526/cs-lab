@@ -7,6 +7,7 @@
 ## 바로 연습하기
 
 - 대시보드의 픽셀 컴퓨터를 누르면 스택과 큐에 같은 블록을 넣고 꺼낼 수 있습니다. 드래그하거나 슬라이더를 움직여 각도를 조절하세요.
+- [시뮬레이터](https://junseung0526.github.io/cs-lab/#/lab/graph)에서 스택·큐 외 실습 17개는 3D로 시작합니다. 좌우로 드래그하거나 시점 슬라이더로 회전하고, 물체를 눌러 상태를 확인하세요. 도표로 전환해도 현재 단계는 유지됩니다.
 - [정렬](https://junseung0526.github.io/cs-lab/#/lab/sort)과 [CPU](https://junseung0526.github.io/cs-lab/#/lab/cpu) 실습은 입력값을 바꿔 비교할 수 있습니다.
 - [오답 노트](https://junseung0526.github.io/cs-lab/#/wrong)에서 15분 복습을 열면 오답 원인에 맞춰 원리 확인, 변형 문제, 꼬리 질문 순서로 진행합니다.
 - [면접 답변 비교](https://junseung0526.github.io/cs-lab/#/rehearse)는 스택과 큐, TCP, RAG 질문을 60초씩 두 번 연습합니다. 마지막에 비교 결과를 저장하면 [주간 실력 점검](https://junseung0526.github.io/cs-lab/#/stats)에 자가 점검 결과가 반영됩니다.
@@ -46,4 +47,4 @@ React와 TypeScript, Tailwind, shadcn/ui 방식의 로컬 버튼, React Flow, Re
 앱 실행에는 환경변수와 API 키가 필요 없습니다. 실시간 외부 호출 없이 수록된 강의로 면접과 질문을 연습합니다.
 
 
-[기술 트렌드](https://junseung0526.github.io/cs-lab/#/trends)의 공식 릴리스는 배포 시점과 매일 한국 시각 오전 7시 37분에 예약된 워크플로에서 갱신합니다. 일부 프로젝트 조회가 실패하면 이전 배포의 확인 시각과 정보를 유지합니다. 한국어 해설은 별도 편집합니다. 로컬에서 릴리스를 확인하려면 frontend에서 빌드한 뒤 Node.js 24로 `node scripts/releases.mjs`를 실행하고 미리보기를 엽니다.
+[기술 트렌드](https://junseung0526.github.io/cs-lab/#/trends)의 공식 릴리스는 배포 시점과 매일 한국 시각 오전과 오후 7시 37분에 예약된 워크플로에서 갱신합니다. 일부 프로젝트 조회가 실패하면 이전 배포의 확인 시각과 정보를 유지합니다. 대시보드에서 읽지 않은 릴리스를 확인할 수 있습니다. 원문을 열면 해당 버전을 읽음으로 표시합니다. 저장한 버전은 새 버전이 발표된 후에도 저장 탭에 남고 JSON 백업에도 포함됩니다. 한국어 해설은 별도 편집합니다. 로컬에서 릴리스를 확인하려면 frontend에서 빌드한 뒤 Node.js 24로 `node scripts/releases.mjs`를 실행하고 미리보기를 엽니다.
