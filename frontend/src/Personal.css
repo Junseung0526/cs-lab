@@ -42,3 +42,23 @@
 .skill-week>div{padding:17px;background:var(--base);border-radius:10px}
 .skill-week h3{font-size:16px;margin-bottom:10px}
 .skill-week a{display:block;font-size:14px;color:var(--accent);font-weight:600;padding:6px 0}
+
+.personal .ps-task:focus-within {background:var(--soft)}
+.personal .ps-form label:focus-within {color:var(--accent)}
+.personal .ps-form .field {color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+  .personal .ps-form label,.personal .ps-task,.personal .skill-week>div {transition:background-color .2s,color .2s,box-shadow .2s}
+  .personal .ps-form .field:focus {box-shadow:0 0 0 4px var(--soft)}
+  .personal .ps-period,.personal [role=status]:not(:empty),.personal details[open]>:not(summary),
+  .personal .skill-week>div,.personal .ps-summary strong {animation:ps-arrive .28s ease-out backwards}
+  .personal .skill-week>div:nth-child(2),.personal .ps-summary>div:nth-child(2) strong {animation-delay:55ms}
+  .personal .skill-week>div:nth-child(3),.personal .ps-summary>div:nth-child(3) strong {animation-delay:110ms}
+  .personal .ps-group progress {animation:ps-progress .5s ease-out}
+  .personal .skill-week>div:has(a:is(:focus-visible,:active,:hover)){box-shadow:inset 3px 0 var(--accent)}
+  .personal .skill-week a:is(:focus-visible,:hover),.personal .ps-training:is(:focus-visible,:hover){transform:translateX(3px)}
+  .personal .ps-task button svg {transition:transform .18s}
+  .personal .ps-task button:first-child:enabled:is(:focus-visible,:hover) svg {transform:translateY(-2px)}
+  .personal .ps-task button:last-child:enabled:is(:focus-visible,:hover) svg {transform:translateY(2px)}
+}
+@keyframes ps-arrive{from{opacity:.4;translate:0 6px}}
+@keyframes ps-progress{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
