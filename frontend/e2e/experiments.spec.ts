@@ -128,6 +128,6 @@ test('공중섬에서 실습창이 열리고 모션 감소 설정을 지킨다',
   expect(await desk.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0)
   await page.keyboard.press('Escape')
   await expect(opener).toBeFocused()
-  await page.locator('.hero .btn').click()
+  await page.locator('.hero a.btn').click()
   await expect(page.getByRole('heading',{name:'스택과 큐',level:1})).toBeVisible()
 })
