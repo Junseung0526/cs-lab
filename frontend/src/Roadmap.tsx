@@ -15,6 +15,7 @@ function TopicMap({ items, completed, next }: {
   completed: Record<string, number>
   next?: string
 }) {
+  const [tracing,trace] = useState('')
   const selected = new Set(items.map(t => t.id))
   const parents = new Set(items.flatMap(t => t.prereqs))
   const prerequisites = [...parents].map(lookup).filter(t => t && !selected.has(t.id))
@@ -33,12 +34,13 @@ function TopicMap({ items, completed, next }: {
   }
 
   const edges: Edge[] = items.flatMap(t => t.prereqs.filter(p => depth.has(p)).map(p => {
-    const active = t.id === next || !!completed[p]
+    const traced = p === tracing || t.id === tracing
+    const active = traced || t.id === next || !!completed[p]
     const stroke = active ? 'var(--accent)' : 'var(--muted)'
     return {
-      id: p + '-' + t.id, source: p, target: t.id, animated: !completed[t.id],
+      id: p + '-' + t.id, source: p, target: t.id, animated: traced || t.id === next,
       markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
-      style: { stroke, strokeWidth: 2 }
+      style: { stroke, strokeWidth: traced ? 3.5 : 2, opacity: tracing && !traced ? .32 : 1 }
     }
   }))
   const nodes: Node[] = layers.flatMap((layer, level) => layer.map((t, i) => {
@@ -50,7 +52,9 @@ function TopicMap({ items, completed, next }: {
       className: [extra && 'rm-prior', next === t.id && 'rm-next', done && 'rm-done'].filter(Boolean).join(' '),
       style: { width: 216, padding: 0 },
       data: {
-        label: <a className="rm-topic nopan" href={'#/topic/' + t.id}>
+        label: <a className="rm-topic nopan" href={'#/topic/' + t.id}
+          onPointerEnter={()=>trace(t.id)} onPointerLeave={()=>trace('')}
+          onFocus={()=>trace(t.id)} onBlur={()=>trace('')}>
           <span className="between">
             <span>{extra ? '선수 · ' + group(t.category).title : next === t.id ? '다음 추천' : levels[t.level]}</span>
             <Status size={16} aria-label={done ? '완료' : '미완료'}/>
