@@ -1,3 +1,4 @@
+import Experiments from './Experiments'
 import Desk from './Desk'
 import SubjectArt from './SubjectArt'
 import {simulations} from './simulations'
@@ -76,6 +77,7 @@ export default function Dashboard({streak}:{streak:number}){
  </div>
  <Desk/>
  </section>
+ <Experiments/>
  <TrendPreview/>
  <div className="dashboard">
  <section><div className="between sectiontitle"><h2>분야별 학습</h2><a className="more" href="#/map">로드맵 보기 <ChevronRight/></a></div>
