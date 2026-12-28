@@ -1,0 +1,37 @@
+.gather-title span{display:inline-block}
+@keyframes letter-gather{from{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(-14deg) scale(.48);filter:blur(4px)}68%{opacity:1;filter:none}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .gather-title span{animation:letter-gather .59s cubic-bezier(.18,.84,.24,1.09) both}
+ .heading .gather-title span{animation-duration:.34s}
+ ::view-transition-old(root){animation:none}
+ ::view-transition-new(root){animation:theme-open .45s cubic-bezier(.2,.7,.25,1)}
+ .sidebar [aria-current=page] svg{animation:nav-pick .35s ease-out}
+ .sidebar a:not(.brand) span,.subject .between>.lucide,.btn .lucide-arrow-right,.crumb svg{transition:translate .18s}
+ .sidebar a:not(.brand):is(:hover,:focus-visible) span,
+ :is(.subject,.btn,.crumb):is(:hover,:focus-visible) :is(.lucide-chevron-right,.lucide-arrow-right){translate:3px 0}
+ .palette[open]{transform-origin:50% 0;animation:search-open .29s cubic-bezier(.16,.95,.28,1.08)}
+ .palette[open]::backdrop,.scrim{animation:fade-in .2s}
+ .palette .selected svg:last-child{animation:nav-pick .2s}
+ .field:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+ .progress div{transition:width .38s ease-out}
+ .days button,.lesson-list article,.releases article,.experiments a{animation:rise-in .29s backwards}
+ :is(.days,.lesson-list,.experiments)>:nth-child(2){animation-delay:40ms}
+ :is(.days,.lesson-list,.experiments)>:nth-child(3){animation-delay:80ms}
+ .days button:nth-child(n+4){animation-delay:110ms}
+ .days button[aria-pressed=true] span{animation:nav-pick .32s ease-out}
+ .lesson-tabs+*,details[open]>:not(summary),.reading>a.panel,.week-footer button{animation:rise-in .24s ease-out}
+ .releases button[aria-pressed=true] svg,.releases .lucide-check,.save[aria-pressed=true] svg,
+ .lesson-complete[aria-pressed=true] svg{animation:mark-saved .4s cubic-bezier(.2,.75,.35,1.2)}
+ .lesson-complete[aria-pressed=true]{animation:lesson-ring .55s ease-out}
+ .reading mark,#notes mark{animation:highlight-ink .33s ease-out}
+ .reading section:focus,#notes:focus{animation:lesson-ring .6s ease-out}
+ .btn:active:not(:disabled){transition-duration:65ms}
+}
+@keyframes theme-open{from{clip-path:circle(0 at var(--theme-origin))}to{clip-path:circle(145vmax at var(--theme-origin))}}
+@keyframes nav-pick{from{scale:.7;rotate:-12deg}54%{scale:1.14;rotate:4deg}}
+@keyframes mark-saved{0%{scale:.65;rotate:-16deg}60%{scale:1.25;rotate:8deg}}
+@keyframes lesson-ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}to{box-shadow:0 0 0 9px transparent}}
+@keyframes highlight-ink{from{background-color:transparent}}
+@keyframes search-open{from{opacity:.3;transform:translateY(-14px) scale(.85,.5)}}
+@keyframes rise-in{from{opacity:.2;translate:0 7px}}
+@keyframes fade-in{from{opacity:0}}
