@@ -1,5 +1,7 @@
 import Experiments from './Experiments'
 import Desk from './Desk'
+import GatherTitle from './GatherTitle'
+import LabSky from './LabSky'
 import SubjectArt from './SubjectArt'
 import {simulations} from './simulations'
 import {TrendingUp,ArrowRight,CalendarDays,ChevronRight,BookOpen,Clock3,Target,Check,Layers,Play,Mic, ListChecks,Boxes, CircleCheck} from 'lucide-react'
@@ -48,7 +50,7 @@ function Week(){
  return <section className="panel week">
  <div className="between"><h2>{offset===0?'이번 주 학습':start.getMonth()+1+'월 '+start.getDate()+'일 주간'}</h2>
  <div className="flex"><button aria-label="이전 주" onClick={()=>{pick('');set(offset-1)}}><ChevronRight className="rotate-180" size={17}/></button><button aria-label="다음 주" disabled={!offset} onClick={()=>{pick('');set(offset+1)}}><ChevronRight size={17}/></button></div></div>
- <div className="days">{stats.map(({key,active},i)=><button key={key} aria-pressed={selected===key} aria-label={key+' 학습 기록'} disabled={+days[i]>today} onClick={()=>pick(selected===key?'':key)} className={key===day(today)?'today':''}>{'월화수목금토일'[i]}<span className={active?'hit':''}>{active?<Check size={17}/>:days[i].getDate()}</span></button>)}</div>
+ <div className="days" key={offset}>{stats.map(({key,active},i)=><button key={key} aria-pressed={selected===key} aria-label={key+' 학습 기록'} disabled={+days[i]>today} onClick={()=>pick(selected===key?'':key)} className={key===day(today)?'today':''}>{'월화수목금토일'[i]}<span className={active?'hit':''}>{active?<Check size={17}/>:days[i].getDate()}</span></button>)}</div>
  <div aria-live="polite" className="metrics" key={selected+offset}>{[[Clock3,'학습 시간',Math.floor(shown.reduce((s,v)=>s+v.seconds,0)/60),'분'],[CircleCheck,'완료 개념',shown.reduce((s,v)=>s+v.complete,0),'개'],[Target,'퀴즈 풀이',shown.reduce((s,v)=>s+v.quizzes,0),'회']].map(([Icon,label,value,unit])=><div key={String(label)}><small>{typeof Icon!=='string'&&typeof Icon!=='number'&&<Icon size={14}/>}{String(label)}</small><strong>{String(value)}</strong> {String(unit)}</div>)}</div>
  <div className="between week-footer">
  {focus?<button onClick={()=>pick('')}>{selected.slice(5).replace('-','/')} · {focus.seconds}초 · 면접 {focus.interviews}회 ×</button>:<small>날짜를 눌러 기록 보기</small>}
@@ -67,10 +69,20 @@ export default function Dashboard({streak}:{streak:number}){
  
  return <>
  <div className="between heading"><h1>학습 대시보드</h1><a className="row date" href="#/plan"><CalendarDays size={16}/>{now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'})}</a></div>
- <section className="hero">
+ <section className="hero" onPointerMove={e=>{
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const box=e.currentTarget.getBoundingClientRect()
+   const style=e.currentTarget.style
+   style.setProperty('--sky-x',String(2*(e.clientX-box.left)/box.width-1))
+   style.setProperty('--sky-y',String(2*(e.clientY-box.top)/box.height-1))
+ }} onPointerLeave={e=>{
+   e.currentTarget.style.removeProperty('--sky-x')
+   e.currentTarget.style.removeProperty('--sky-y')
+ }}>
+ <LabSky/>
  <div className="lesson-intro">
  <div className="eyebrow">{data.recent[t.id]?'이어서 학습하기':'오늘의 추천 학습'}</div>
- <h2>{t.title}</h2>
+ <GatherTitle title={t.title}/>
  <div className="meta">{group(t.category).title}<i/>{levels[t.level]}<i/><Clock3 size={15}/>약 {5+t.level*3}분</div>
  <a className="btn" href={'#/topic/'+t.id}>{data.recent[t.id]?'계속 학습하기':'학습 시작하기'}<ArrowRight size={17}/></a>
  {Object.hasOwn(simulations,t.id)&&<a className="try" href={'#/lab/'+t.id}><Play size={14}/>실습하기</a>}
