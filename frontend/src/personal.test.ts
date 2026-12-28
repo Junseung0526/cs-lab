@@ -3,11 +3,14 @@ import { createElement } from 'react'
 import { describe, it, expect } from 'vitest'
 import { schema, initial } from './store'
 import { topics } from './content'
+import {weeklySkills} from './weekly'
 import Personal from './Personal'
 
 describe('개인 학습실', () => {
   it('기본 12주 계획에서 모든 강의를 한 번씩 배치한다', () => {
     const html = renderToStaticMarkup(createElement(Personal,{page:'plan'}))
+    expect(html).toContain('풀스택 개발자')
+    expect(html.match(/실습 · /g)).toHaveLength(9)
     expect(html.match(/<summary>/g)).toHaveLength(12)
     expect(html.match(/href="#\/topic\//g)).toHaveLength(topics.length)
     expect(html.match(/class="ps-task"/g)).toHaveLength(84)
@@ -46,4 +49,25 @@ describe('개인 학습실', () => {
     expect(schema.safeParse({...initial,version:0}).success).toBe(false)
     expect(schema.safeParse({...initial,reviews:{stack:{due:-1,days:1}}}).success).toBe(false)
   })
+})
+
+it('다른 날 회복한 오답만 세고 재오답과 미래 기록을 제외한다',()=>{
+  const at=(d:number)=>+new Date(2026,4,d,18)
+  const attempt=(id:string,d:number,correct:boolean)=>({id,at:at(d),correct,answer:'',kind:'',question:''})
+  const result=weeklySkills({...initial,attempts:[
+    attempt('stack',2,false),attempt('stack',10,true),attempt('tcp',4,false),attempt('tcp',4,true),
+    attempt('rag',7,false),attempt('rag',9,true),attempt('rag',10,false),attempt('cpu',11,false)
+  ].reverse()},at(10))
+  expect([...result.missed].sort()).toEqual(['rag','tcp'])
+  expect([...result.recovered]).toEqual(['stack'])
+})
+it('기존 면접 백업을 보존하고 중복 자가 점검이나 빈 답변을 거절한다',()=>{
+  const legacy={mode:'CS 면접',at:1000,report:'본문'}
+  const comparison={id:'stack',before:'첫 답',after:'두 번째 답',beforeChecks:[0],afterChecks:[0,1,2]}
+  const backup={...initial,interviews:[legacy,{...legacy,comparison}]}
+  expect(schema.parse(backup)).toEqual(backup)
+  expect(weeklySkills(backup,2000).explained.get('stack')).toBe('1/3 → 3/3')
+  for(const patch of [{id:'cpu'},{afterChecks:[0,0]},{beforeChecks:[3]},{after:'  '}]){
+    expect(schema.safeParse({...initial,interviews:[{...legacy,comparison:{...comparison,...patch}}]}).success).toBe(false)
+  }
 })
